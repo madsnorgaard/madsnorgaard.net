@@ -1,29 +1,25 @@
 <template>
   <div>
-    <!-- ─── Hero ─────────────────────────────────────────────────────── -->
     <section class="hero container">
-      <h1 class="hero__name">
-        <ScrambleText text="Mads Nørgaard" :delay="200" />
-      </h1>
-      <p class="hero__role">
-        <RoleRotation />
-      </p>
-      <p class="hero__intro">{{ about?.intro ?? 'Self-taught senior developer and DevOps engineer. 15 years building on Drupal, PHP, Docker, and Linux. Currently at Eksponent. Also volunteering for South African History Online since 2018. Documentary photographer.' }}</p>
+      <div class="hero__text">
+        <h1 class="hero__name">Mads Nørgaard</h1>
+        <p class="hero__intro">{{ about?.intro ?? 'Self-taught senior developer and DevOps engineer. 15 years building on Drupal, PHP, Docker, and Linux. Currently at Eksponent. Also volunteering for South African History Online since 2018. Documentary photographer.' }}</p>
+        <p class="hero__actions">
+          <NuxtLink to="/cv" class="hero__action hero__action--primary">Read the CV</NuxtLink>
+          <NuxtLink to="/archive" class="hero__action">See the photographs</NuxtLink>
+        </p>
+        <StatusBlock :status="status" class="hero__status" />
+      </div>
+
+      <div v-if="stories?.length" class="hero__photo">
+        <OnePictureStory :stories="stories" />
+      </div>
     </section>
 
-    <!-- ─── Status block ─────────────────────────────────────────────── -->
-    <div class="container">
-      <StatusBlock :status="status" />
-    </div>
-
-    <!-- ─── 01 Recent writing ─────────────────────────────────────────── -->
     <section class="section container">
       <div class="section__header">
-        <h2 class="section__title">
-          <span class="section__number">01</span>
-          Recent writing
-        </h2>
-        <NuxtLink to="/writing" class="section__all-link">All writing →</NuxtLink>
+        <h2 class="section__title">Recent writing</h2>
+        <NuxtLink to="/writing" class="section__all-link">All writing</NuxtLink>
       </div>
 
       <div v-if="posts?.posts?.length">
@@ -32,33 +28,24 @@
           :key="post.id"
           class="post-card"
         >
+          <time class="post-card__date" :datetime="post.date">
+            {{ formatDate(post.date) }}
+          </time>
           <div>
             <h3 class="post-card__title">
               <NuxtLink :to="`/writing/${post.slug}`">{{ post.title }}</NuxtLink>
             </h3>
             <p class="post-card__teaser">{{ post.teaser }}</p>
           </div>
-          <time class="post-card__date" :datetime="post.date">
-            {{ formatDate(post.date) }}
-          </time>
         </article>
       </div>
-      <p v-else class="text-mono" style="color: var(--color-muted)">No posts yet.</p>
+      <p v-else class="text-mono" style="color: var(--color-muted)">No posts yet</p>
     </section>
 
-    <!-- ─── One picture story ────────────────────────────────────────── -->
-    <div v-if="stories?.length" class="container" style="margin: 3rem auto;">
-      <OnePictureStory :stories="stories" />
-    </div>
-
-    <!-- ─── 02 Selected work ─────────────────────────────────────────── -->
     <section class="section container">
       <div class="section__header">
-        <h2 class="section__title">
-          <span class="section__number">02</span>
-          Selected work
-        </h2>
-        <NuxtLink to="/projects" class="section__all-link">All projects →</NuxtLink>
+        <h2 class="section__title">Selected work</h2>
+        <NuxtLink to="/projects" class="section__all-link">All projects</NuxtLink>
       </div>
 
       <div v-if="projects?.length" class="projects-grid">
@@ -68,16 +55,15 @@
           :project="project"
         />
       </div>
-      <p v-else class="text-mono" style="color: var(--color-muted)">No projects yet.</p>
+      <p v-else class="text-mono" style="color: var(--color-muted)">No projects yet</p>
     </section>
 
-    <!-- ─── 03 Terminal ───────────────────────────────────────────────── -->
     <section class="section container">
       <div class="section__header">
-        <h2 class="section__title">
-          <span class="section__number">03</span>
-          Interactive
-        </h2>
+        <div>
+          <h2 class="section__title">Shell</h2>
+          <p class="section__lede">The CV and projects as a shell, with a few hidden commands</p>
+        </div>
       </div>
       <Terminal />
     </section>

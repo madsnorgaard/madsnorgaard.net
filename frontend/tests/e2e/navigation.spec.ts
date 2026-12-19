@@ -6,7 +6,7 @@ test.describe('Navigation', () => {
   })
 
   test('CV page loads', async ({ page }) => {
-    await page.getByRole('link', { name: /cv/i }).click()
+    await page.getByRole('link', { name: 'CV', exact: true }).click()
     await expect(page).toHaveURL(/\/cv/)
     await expect(page.locator('h1')).toBeVisible()
   })
