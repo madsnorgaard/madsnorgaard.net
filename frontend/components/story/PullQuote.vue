@@ -20,7 +20,7 @@ defineProps<{
 .pull-quote :deep(p) {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 500;
   font-style: italic;
   line-height: 1.4;
   color: var(--color-text);

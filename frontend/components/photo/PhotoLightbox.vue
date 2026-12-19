@@ -3,7 +3,7 @@
     <Transition name="lightbox">
       <div
         v-if="active"
-        class="lightbox"
+        class="lightbox theme-dark"
         role="dialog"
         aria-modal="true"
         aria-label="Photo viewer"
@@ -320,7 +320,6 @@ onUnmounted(() => {
 .lightbox__reel {
   color: var(--color-accent);
   font-weight: 500;
-  letter-spacing: 0.12em;
   animation: reel-pulse 2s ease-in-out infinite;
 }
 
@@ -337,9 +336,8 @@ onUnmounted(() => {
   padding: 0.75rem 0.25rem;
   margin-top: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  letter-spacing: 0.04em;
   width: 100%;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -443,10 +441,8 @@ onUnmounted(() => {
 
 .lightbox__close-key {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
 }
 
 .lightbox__close:hover .lightbox__close-key {
@@ -495,7 +491,7 @@ onUnmounted(() => {
     flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.5rem;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   .lightbox__actions {

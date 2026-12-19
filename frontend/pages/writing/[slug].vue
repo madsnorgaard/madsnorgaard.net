@@ -190,7 +190,7 @@ useSchemaOrg([
 .post-body :deep(h2) {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
   margin-top: 2.5rem;
   margin-bottom: 0.75rem;
@@ -200,8 +200,6 @@ useSchemaOrg([
   font-family: var(--font-mono);
   font-size: 0.875rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--color-text);
   margin-top: 2rem;
   margin-bottom: 0.5rem;
@@ -289,12 +287,10 @@ useSchemaOrg([
 .post-body :deep(figure.code figcaption) {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--color-muted);
   padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--color-raised);
 }
 
 /* A pre inside a figure must not break out (or restyle) a second time */
@@ -338,11 +334,9 @@ useSchemaOrg([
   right: 0.5rem;
   z-index: 2;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  background: rgba(14, 14, 14, 0.8);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 0.25rem 0.55rem;
@@ -408,7 +402,7 @@ useSchemaOrg([
 /* Callout / note box */
 .post-body :deep(.note) {
   background: var(--color-accent-dim);
-  border: 1px solid rgba(208, 36, 62, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 1rem 1.25rem;
   margin: 2rem 0;
@@ -438,8 +432,6 @@ useSchemaOrg([
 .post-body :deep(th) {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-muted);
 }
 

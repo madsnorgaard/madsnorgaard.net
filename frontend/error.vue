@@ -22,14 +22,8 @@
         :class="{ 'error-terminal--glitch': glitching }"
         @click="focusInput"
       >
-        <!-- Spectrum stripe -->
-        <div class="error-terminal__spectrum" aria-hidden="true" />
-
         <!-- Title bar -->
         <div class="error-terminal__bar">
-          <span class="error-terminal__dot error-terminal__dot--red" />
-          <span class="error-terminal__dot error-terminal__dot--yellow" />
-          <span class="error-terminal__dot error-terminal__dot--green" />
           <span class="error-terminal__label">diagnostics@madsnorgaard.net: fault</span>
           <span class="error-terminal__code">{{ error?.statusCode || 500 }}</span>
         </div>
@@ -420,24 +414,6 @@ useHead({
   z-index: 10;
 }
 
-/* ── Spectrum stripe ──────────────────────────────────────────────────── */
-
-.error-terminal__spectrum {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: linear-gradient(
-    to bottom,
-    #ff2020 0%, #ff6600 18%, #ffcc00 34%,
-    #00cc44 50%, #0099ff 66%, #7733cc 82%, #ff0066 100%
-  );
-  opacity: 0.5;
-  z-index: 2;
-  pointer-events: none;
-}
-
 /* ── Title bar ────────────────────────────────────────────────────────── */
 
 .error-terminal__bar {
@@ -450,17 +426,7 @@ useHead({
   flex-shrink: 0;
 }
 
-.error-terminal__dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-.error-terminal__dot--red    { background: #FF5F57; }
-.error-terminal__dot--yellow { background: #FEBC2E; }
-.error-terminal__dot--green  { background: #28C840; }
-
 .error-terminal__label {
-  margin-left: 0.5rem;
   font-size: 0.75rem;
   color: #6B6763;
   flex: 1;
@@ -555,10 +521,6 @@ useHead({
   text-shadow: 2px 0 rgba(255, 0, 64, 0.7), -2px 0 rgba(0, 255, 255, 0.6);
 }
 
-.error-terminal--glitch .error-terminal__spectrum {
-  animation: error-spectrum-flash 0.6s steps(1) forwards;
-}
-
 /* ── Keyframes ────────────────────────────────────────────────────────── */
 
 @keyframes blink-error-cursor {
@@ -588,15 +550,6 @@ useHead({
   50%  { clip-path: inset(70% 0 5% 0); }
   75%  { clip-path: inset(25% 0 35% 0); }
   100% { clip-path: inset(0); }
-}
-
-@keyframes error-spectrum-flash {
-  0%   { opacity: 0.5; filter: none; }
-  15%  { opacity: 1; filter: brightness(3) saturate(2); }
-  30%  { opacity: 0.2; }
-  50%  { opacity: 1; filter: brightness(2); }
-  70%  { opacity: 0.3; }
-  100% { opacity: 0.5; filter: none; }
 }
 
 /* ── Responsive ───────────────────────────────────────────────────────── */

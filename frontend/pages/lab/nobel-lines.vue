@@ -200,7 +200,7 @@ const peace = [
 }
 .nobel-peace__name {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 400;
   font-size: 1.4rem;
   border-bottom: 1px solid transparent;
 }

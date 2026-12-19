@@ -41,7 +41,7 @@
     <!-- Footer with taxonomy links -->
     <footer class="story-page__footer container--reading">
       <div v-if="story.subjects?.length" class="story-page__subjects">
-        <span class="text-mono" style="color: var(--color-muted); font-size: 0.75rem; text-transform: uppercase;">Subjects:</span>
+        <span class="text-mono" style="color: var(--color-muted); font-size: 0.75rem;">Subjects:</span>
         <NuxtLink
           v-for="s in story.subjects"
           :key="s.slug"
@@ -104,7 +104,7 @@ useHead({
 .story-page__title {
   font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
   margin: 0 0 1rem;
 }
@@ -165,8 +165,6 @@ useHead({
   border: 1px solid var(--color-border);
   color: var(--color-muted);
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   transition: all 150ms;
 }
 

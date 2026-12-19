@@ -1,6 +1,6 @@
 <template>
   <div class="container" style="padding-top: 4rem;">
-    <h1 class="text-display text-display--section" style="margin-bottom: 3rem;">Writing</h1>
+    <h1 class="text-display text-display--section" style="margin-bottom: 2rem;">Writing</h1>
 
     <!-- Tag filter -->
     <div v-if="allTags.length" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem;">
@@ -25,6 +25,9 @@
         :key="post.id"
         class="post-card"
       >
+        <time class="post-card__date" :datetime="post.date">
+          {{ formatDate(post.date) }}
+        </time>
         <div>
           <h2 class="post-card__title" style="font-size: 1.375rem;">
             <NuxtLink :to="`/writing/${post.slug}`">{{ post.title }}</NuxtLink>
@@ -39,9 +42,6 @@
             >#{{ tag.name }}</span>
           </div>
         </div>
-        <time class="post-card__date" :datetime="post.date">
-          {{ formatDate(post.date) }}
-        </time>
       </article>
     </div>
     <p v-else class="text-mono" style="color: var(--color-muted); padding: 3rem 0;">
@@ -95,23 +95,3 @@ useHead(() => ({
     : 'Writing',
 }))
 </script>
-
-<style scoped>
-.filter-pill {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.25em 0.75em;
-  border: 1px solid var(--color-border);
-  color: var(--color-muted);
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transition: all 150ms;
-}
-
-.filter-pill:hover,
-.filter-pill--active {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-</style>

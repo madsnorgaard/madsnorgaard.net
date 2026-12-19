@@ -1,5 +1,5 @@
 <template>
-  <div class="ctct">
+  <div class="ctct theme-dark">
     <EventHero :thumbs="heroThumbs" @enter="scrollToWall" />
 
     <div ref="wallTop" class="ctct__wall">

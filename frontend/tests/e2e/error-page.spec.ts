@@ -116,18 +116,11 @@ test.describe('Error page (404)', () => {
     await expect(page.locator('.site-nav a', { hasText: 'Writing' })).toBeVisible()
   })
 
-  test('visual appearance - spectrum stripe and CRT scanlines', async ({ page }) => {
+  test('visual appearance - title bar and blinking cursor', async ({ page }) => {
     await page.goto('/this-page-does-not-exist', { waitUntil: 'networkidle' })
 
     await expect(page.locator('.error-terminal')).toBeVisible({ timeout: 5000 })
-
-    // Spectrum stripe should exist
-    await expect(page.locator('.error-terminal__spectrum')).toBeAttached()
-
-    // Terminal dots (red/yellow/green) in title bar
-    await expect(page.locator('.error-terminal__dot--red')).toBeVisible()
-    await expect(page.locator('.error-terminal__dot--yellow')).toBeVisible()
-    await expect(page.locator('.error-terminal__dot--green')).toBeVisible()
+    await expect(page.locator('.error-terminal__label')).toContainText('diagnostics@madsnorgaard.net')
 
     // Cursor should be blinking (exists in DOM)
     await expect(page.locator('.error-terminal__current')).toBeVisible({ timeout: 12000 })

@@ -142,9 +142,8 @@ useHead({
 }
 
 .post-page__date {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  letter-spacing: 0.04em;
   display: block;
   margin-bottom: 0.5rem;
 }
@@ -152,7 +151,7 @@ useHead({
 .post-page__title {
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 4vw, 2.25rem);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.2;
   margin: 0;
 }
@@ -231,13 +230,11 @@ useHead({
 
 .term-pill {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   padding: 0.15em 0.5em;
   border: 1px solid var(--color-border);
   color: var(--color-muted);
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   transition: all 150ms;
 }
 
@@ -252,14 +249,13 @@ useHead({
 
 /* Terminal-style metadata line */
 .post-page__meta {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
   opacity: 0.5;
-  letter-spacing: 0.04em;
   display: flex;
   gap: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--color-border);
 }
 
 .post-page__dim {
@@ -283,7 +279,7 @@ useHead({
 .post-page__related-heading {
   font-family: var(--font-display);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
   margin: 0 0 1.5rem;
 }
 </style>

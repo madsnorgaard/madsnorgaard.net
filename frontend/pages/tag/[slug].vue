@@ -1,6 +1,6 @@
 <template>
   <div v-if="data" class="container" style="padding-top: 4rem;">
-    <p class="text-mono" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); margin-bottom: 0.5rem;">
+    <p class="text-mono" style="font-size: 0.75rem; color: var(--color-muted); margin-bottom: 0.5rem;">
       Tag
     </p>
     <h1 class="text-display text-display--section" style="margin-bottom: 0.5rem;">{{ data.term.name }}</h1>
@@ -126,7 +126,7 @@ useHead({
 .post-card__title {
   font-family: var(--font-display);
   font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: 500;
   margin: 0 0 0.25rem;
   line-height: 1.3;
 }
@@ -142,7 +142,7 @@ useHead({
 }
 
 .post-card__date {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
   display: block;
   margin-bottom: 0.5rem;
@@ -167,13 +167,11 @@ useHead({
 
 .term-pill {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   padding: 0.15em 0.5em;
   border: 1px solid var(--color-border);
   color: var(--color-muted);
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   transition: all 150ms;
 }
 

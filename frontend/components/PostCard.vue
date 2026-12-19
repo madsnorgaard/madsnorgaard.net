@@ -140,16 +140,14 @@ function formatDate(dateString: string) {
 
 .post-card-flip__date {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .post-card-flip__title {
   font-family: var(--font-display);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 500;
   margin: 0;
   line-height: 1.25;
   color: var(--color-text);
@@ -161,10 +159,8 @@ function formatDate(dateString: string) {
 
 .post-card-flip__hint {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: #6C6864;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  color: var(--color-faint);
   margin-top: auto;
 }
 
@@ -198,12 +194,10 @@ function formatDate(dateString: string) {
 
 .post-card-flip__term {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   padding: 0.15em 0.5em;
-  background: rgba(196, 30, 58, 0.1);
+  background: var(--color-accent-dim);
   color: var(--color-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .post-card-flip__term--tag {

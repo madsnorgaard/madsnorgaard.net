@@ -89,21 +89,14 @@ const experiments = [
   justify-self: start;
   margin-top: 0.45rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  color: #fff;
-  background: var(--color-accent);
-  padding: 0.05rem 0.4rem;
-  transition: box-shadow 0.15s;
-}
-.lab-list__item:hover .lab-list__page,
-.lab-list__item:focus-visible .lab-list__page {
-  box-shadow: 0 0 10px rgba(208, 36, 62, 0.7);
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
 }
 .lab-list__title {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 400;
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
   line-height: 1.2;
   transition: color 0.15s;
 }

@@ -165,7 +165,7 @@ useSchemaOrg([
 .photo-detail__title {
   font-family: var(--font-display);
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 500;
   margin: 0;
   line-height: 1.2;
 }
@@ -180,8 +180,6 @@ useSchemaOrg([
 .photo-detail__fields dt {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--color-muted);
 }
 
@@ -210,8 +208,6 @@ useSchemaOrg([
   border: 1px solid var(--color-border);
   color: var(--color-muted);
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   transition: all 150ms;
 }
 

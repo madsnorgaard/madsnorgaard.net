@@ -111,24 +111,6 @@ useHead({
 </script>
 
 <style scoped>
-.filter-pill {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.25em 0.75em;
-  border: 1px solid var(--color-border);
-  color: var(--color-muted);
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transition: all 150ms;
-}
-
-.filter-pill:hover,
-.filter-pill--active {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
 .collection-grid {
   display: grid;
   /* min(300px, 100%) so columns shrink below 300px on very narrow phones
@@ -157,7 +139,7 @@ useHead({
 }
 
 .collection-grid__item:hover .collection-grid__image {
-  transform: scale(1.04);
+  transform: scale(1.02);
 }
 
 .collection-grid__overlay {
@@ -173,17 +155,15 @@ useHead({
 .collection-grid__title {
   font-family: var(--font-display);
   font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-text);
+  font-weight: 500;
+  color: #F4F1EA;
   line-height: 1.3;
 }
 
 .collection-grid__cat {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--color-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  color: rgba(244, 241, 234, 0.75);
   margin-top: 0.25rem;
 }
 

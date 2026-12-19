@@ -345,8 +345,6 @@ useSchemaOrg([
 .ctct-cta__label {
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--color-accent);
 }
 .ctct-cta__sub {
@@ -379,7 +377,7 @@ useSchemaOrg([
 .project-detail__prose :deep(h2) {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
   margin-top: 2.5rem;
   margin-bottom: 0.75rem;
@@ -389,8 +387,6 @@ useSchemaOrg([
   font-family: var(--font-mono);
   font-size: 0.875rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--color-text);
   margin-top: 2rem;
   margin-bottom: 0.5rem;

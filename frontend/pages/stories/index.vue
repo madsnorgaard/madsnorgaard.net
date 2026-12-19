@@ -152,7 +152,7 @@ useHead({
 .story-card__title {
   font-family: var(--font-display);
   font-size: 1.375rem;
-  font-weight: 700;
+  font-weight: 500;
   margin: 0 0 0.5rem;
   line-height: 1.3;
 }

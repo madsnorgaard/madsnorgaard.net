@@ -110,24 +110,6 @@ useHead({
 </script>
 
 <style scoped>
-.filter-pill {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.25em 0.75em;
-  border: 1px solid var(--color-border);
-  color: var(--color-muted);
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transition: all 150ms;
-}
-
-.filter-pill:hover,
-.filter-pill--active {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));

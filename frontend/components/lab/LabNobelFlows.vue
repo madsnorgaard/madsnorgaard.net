@@ -692,7 +692,7 @@ const mapLabel = computed(() =>
 .nf__headline {
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 3vw, 1.6rem);
-  font-weight: 700;
+  font-weight: 400;
   margin: 2rem 0 0;
   max-width: 720px;
 }
