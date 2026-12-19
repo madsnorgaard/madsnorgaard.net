@@ -1,12 +1,9 @@
 <template>
   <div>
-    <!-- Site Header -->
     <header class="site-header">
-      <NuxtLink to="/" class="site-header__logo">
-        Mads <span class="accent">Nørgaard</span>
-      </NuxtLink>
+      <NuxtLink to="/" class="site-header__logo">Mads Nørgaard</NuxtLink>
 
-      <nav>
+      <nav aria-label="Main">
         <ul class="site-nav">
           <li><NuxtLink to="/cv">CV</NuxtLink></li>
           <li><NuxtLink to="/writing">Writing</NuxtLink></li>
@@ -18,21 +15,16 @@
       </nav>
     </header>
 
-    <!-- Page content -->
     <main>
       <slot />
     </main>
 
-    <!-- Site Footer -->
     <footer class="site-footer container">
       <span>Mads Nørgaard, Skanderborg, Denmark</span>
-      <span>
+      <span class="site-footer__links">
         <a href="mailto:mads@madsnorgaard.net">mads@madsnorgaard.net</a>
-        ·
-        <a href="https://github.com/madsnorgaard" target="_blank" rel="noopener noreferrer">github.com/madsnorgaard</a>
+        <a href="https://github.com/madsnorgaard" target="_blank" rel="noopener noreferrer">GitHub</a>
       </span>
     </footer>
-
-    <AppCursor />
   </div>
 </template>
