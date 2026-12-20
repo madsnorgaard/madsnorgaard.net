@@ -431,14 +431,15 @@ h3.text-label {
 
 /* ─── Page transitions ───────────────────────────────────────────────── */
 
-.page-enter-active,
-.page-leave-active {
-  transition: opacity 200ms var(--ease);
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease);
 }
 
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease);
 }
 
 /* ─── Print stylesheet for /cv ───────────────────────────────────────── */

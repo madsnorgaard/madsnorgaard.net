@@ -68,6 +68,7 @@
               v-if="i === 0 && post.coverImage"
               :to="`/writing/${post.slug}`"
               class="writing-item__cover"
+              :style="{ viewTransitionName: `cover-${post.slug}` }"
               tabindex="-1"
               aria-hidden="true"
             >

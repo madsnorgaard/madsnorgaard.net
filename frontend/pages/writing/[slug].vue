@@ -32,7 +32,7 @@
       </header>
 
       <!-- Featured image from Drupal (field_image), breaks out wider than the text -->
-      <figure v-if="post.coverImage?.url" class="post-hero">
+      <figure v-if="post.coverImage?.url" class="post-hero" :style="{ viewTransitionName: `cover-${post.slug}` }">
         <NuxtPicture
           :src="post.coverImage.url"
           :alt="post.coverImage.alt || post.title"

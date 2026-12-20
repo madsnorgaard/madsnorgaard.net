@@ -163,7 +163,14 @@ export default defineNuxtConfig({
         },
       ],
     },
-    pageTransition: { name: 'page', mode: 'out-in' },
+    pageTransition: false,
+  },
+
+  // Route changes run inside document.startViewTransition, so an article's
+  // cover can carry from the list into the page. Nuxt skips it for
+  // prefers-reduced-motion and in browsers without the API.
+  experimental: {
+    viewTransition: true,
   },
 
   css: ['~/assets/css/main.css'],
