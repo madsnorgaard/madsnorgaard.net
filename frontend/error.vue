@@ -7,12 +7,12 @@
       <div class="site-header__end">
         <nav aria-label="Main">
           <ul class="site-nav">
-            <li><NuxtLink to="/cv">CV</NuxtLink></li>
+            <li><NuxtLink to="/curriculum-vitae">CV</NuxtLink></li>
             <li><NuxtLink to="/writing">Writing</NuxtLink></li>
             <li><NuxtLink to="/projects">Projects</NuxtLink></li>
             <li><NuxtLink to="/photography">Photographs</NuxtLink></li>
             <li><NuxtLink to="/lab">Lab</NuxtLink></li>
-            <li><NuxtLink to="/with">Stack</NuxtLink></li>
+            <li><NuxtLink to="/what-i-work-with">Stack</NuxtLink></li>
           </ul>
         </nav>
         <SiteSearch />
@@ -239,7 +239,7 @@ async function runDiagnostic() {
   add('    home       →  /                         [landing page]', 'dim')
   add('    writing    →  /writing                  [blog archive]', 'dim')
   add('    projects   →  /projects                 [portfolio]', 'dim')
-  add('    cv         →  /cv                       [work history]', 'dim')
+  add('    cv         →  /curriculum-vitae         [work history]', 'dim')
 
   await delay(200)
   add('')
@@ -259,9 +259,9 @@ const ROUTES: Record<string, string> = {
   writing: '/writing',
   blog: '/writing',
   projects: '/projects',
-  cv: '/cv',
-  stack: '/with',
-  with: '/with',
+  cv: '/curriculum-vitae',
+  stack: '/what-i-work-with',
+  with: '/what-i-work-with',
 }
 
 function escapeHtml(str: string) {

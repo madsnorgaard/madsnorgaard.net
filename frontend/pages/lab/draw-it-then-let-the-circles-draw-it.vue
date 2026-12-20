@@ -66,7 +66,7 @@
         </p>
         <p>
           Try a letter, a cat, or something with a hole in it and watch what one single loop can and
-          cannot do. Then see <NuxtLink to="/lab/fourier-south-africa">why South Africa needs two chains</NuxtLink>.
+          cannot do. Then see <NuxtLink to="/lab/south-africa-drawn-by-circles">why South Africa needs two chains</NuxtLink>.
         </p>
       </section>
     </div>

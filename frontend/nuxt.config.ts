@@ -185,7 +185,7 @@ export default defineNuxtConfig({
     // internally.
     '/proj-cat/**': { redirect: { to: '/photography', statusCode: 301 } },
     // The Nobel experiment shipped as /lab/nobel-brain-drain; the framing changed, so did the URL.
-    '/lab/nobel-brain-drain': { redirect: { to: '/lab/nobel-lines', statusCode: 301 } },
+    '/lab/nobel-brain-drain': { redirect: { to: '/lab/born-here-won-there', statusCode: 301 } },
 
     // Drupal article bodies reference inline images by their site-relative
     // path (/sites/default/files/...), which only exists on the Drupal host —

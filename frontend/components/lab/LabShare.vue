@@ -48,7 +48,8 @@ const query = computed(() => {
   return s ? `?${s}` : ''
 })
 const cardPath = computed(() => `/og/lab/${props.slug}.png${query.value}`)
-const shareUrl = computed(() => `${siteUrl}/lab/${props.slug}${query.value}`)
+const route = useRoute()
+const shareUrl = computed(() => `${siteUrl}${route.path}${query.value}`)
 const fileName = computed(() => `${props.slug}${query.value.replace(/[?=]/g, '-').replace(/&/g, '-')}.png`)
 
 const waUrl = computed(() => `https://wa.me/?text=${encodeURIComponent(`${props.text} ${shareUrl.value}`)}`)

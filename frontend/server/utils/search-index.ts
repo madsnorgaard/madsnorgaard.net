@@ -69,8 +69,8 @@ async function build(event: H3Event): Promise<{ docs: Doc[], complete: boolean }
     docs.push(doc('Lab', lab.title, lab.to, lab.desc, ['lab', 'experiment', 'maths']))
   }
   docs.push(
-    doc('Page', 'CV', '/cv', 'Work history, skills and experience', ['resume', 'cv', 'experience', 'hire']),
-    doc('Page', 'Stack', '/with', 'The tools, hardware and services I work with', ['uses', 'tools', 'setup']),
+    doc('Page', 'Curriculum Vitae', '/curriculum-vitae', 'Work history, skills and experience', ['resume', 'cv', 'experience', 'hire']),
+    doc('Page', 'What I work with', '/what-i-work-with', 'The tools, hardware and services I work with', ['uses', 'tools', 'setup']),
     doc('Page', 'Cold Turkey wall', '/photographs/cold-turkey-cape-town', 'Every photograph from the Cold Turkey nights in Cape Town, 2008-2013', ['party', 'music', 'event', 'cape town']),
   )
 

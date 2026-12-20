@@ -16,7 +16,7 @@ test.describe('Site search', () => {
   })
 
   test('slash opens it, arrows move, Enter navigates', async ({ page }) => {
-    await page.goto('/cv', { waitUntil: 'networkidle' })
+    await page.goto('/curriculum-vitae', { waitUntil: 'networkidle' })
     await page.keyboard.press('/')
     const input = page.getByRole('combobox')
     await expect(input).toBeFocused()
@@ -29,7 +29,7 @@ test.describe('Site search', () => {
     await input.press('ArrowDown')
     await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true')
     await input.press('Enter')
-    await expect(page).toHaveURL(/\/lab\/fourier-/)
+    await expect(page).toHaveURL(/\/lab\/(south-africa-drawn-by-circles|denmark-needs-fifteen-machines)/)
   })
 
   test('Escape closes the dialog', async ({ page }) => {

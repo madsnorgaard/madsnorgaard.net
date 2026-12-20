@@ -17,7 +17,7 @@
           <span class="lab-list__desc">{{ e.desc }}</span>
           <span class="lab-list__screen" aria-hidden="true">
             <NuxtImg
-              :src="`${siteUrl}/og${e.to}.png`"
+              :src="`${siteUrl}/og/lab/${e.card}.png`"
               alt=""
               width="480"
               height="252"

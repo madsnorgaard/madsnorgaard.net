@@ -61,11 +61,11 @@
           What I work with
         </h2>
         <NuxtLink
-          to="/with"
+          to="/what-i-work-with"
           class="text-mono"
           style="display: block; padding: 1.5rem 0; color: var(--color-muted);"
         >
-          See full stack → /with
+          See the full stack
         </NuxtLink>
       </section>
 

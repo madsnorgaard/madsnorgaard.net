@@ -60,7 +60,7 @@
         <p>
           Denmark has more than 400 named islands. The 1:10m world map used here only knows these fifteen -
           Falster is not on it at all, and most of the South Funen archipelago is missing. Which is a nice
-          lead-in to the <NuxtLink to="/lab/coastline-paradox">coastline paradox</NuxtLink>: how much
+          lead-in to the <NuxtLink to="/lab/how-long-is-denmark">coastline paradox</NuxtLink>: how much
           Denmark there is depends on how closely you look.
         </p>
       </section>

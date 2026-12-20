@@ -6,7 +6,7 @@
         <p class="home-hero__role enter" style="--i: 1">Developer and documentary photographer</p>
         <p class="home-hero__intro enter" style="--i: 2">{{ about?.intro ?? 'Self-taught senior developer and DevOps engineer. 15 years building on Drupal, PHP, Docker, and Linux. Currently at Eksponent. Also volunteering for South African History Online since 2018. Documentary photographer.' }}</p>
         <p class="home-hero__actions enter" style="--i: 3">
-          <NuxtLink to="/cv" class="home-hero__action home-hero__action--primary">Read the CV</NuxtLink>
+          <NuxtLink to="/curriculum-vitae" class="home-hero__action home-hero__action--primary">Read the CV</NuxtLink>
           <NuxtLink to="/photography" class="home-hero__action">See the photographs</NuxtLink>
         </p>
       </div>

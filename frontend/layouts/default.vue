@@ -6,12 +6,12 @@
       <div class="site-header__end">
         <nav aria-label="Main">
           <ul class="site-nav">
-            <li><NuxtLink to="/cv">CV</NuxtLink></li>
+            <li><NuxtLink to="/curriculum-vitae">CV</NuxtLink></li>
             <li><NuxtLink to="/writing">Writing</NuxtLink></li>
             <li><NuxtLink to="/projects">Projects</NuxtLink></li>
             <li><NuxtLink to="/photography">Photographs</NuxtLink></li>
             <li><NuxtLink to="/lab">Lab</NuxtLink></li>
-            <li><NuxtLink to="/with">Stack</NuxtLink></li>
+            <li><NuxtLink to="/what-i-work-with">Stack</NuxtLink></li>
           </ul>
         </nav>
         <SiteSearch />

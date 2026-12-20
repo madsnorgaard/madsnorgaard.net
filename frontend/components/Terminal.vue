@@ -545,7 +545,7 @@ Volunteer
     case 'contact':
       return `<pre>Email   mads@madsnorgaard.net
 GitHub  github.com/madsnorgaard
-CV      madsnorgaard.net/cv
+CV      madsnorgaard.net/curriculum-vitae
 
 ──────────────────────────────────
 I'm available for new work.
@@ -768,7 +768,7 @@ Education
   Still learning.
 
 ──────────────────────────────────
-Full version: madsnorgaard.net/cv</pre>`
+Full version: madsnorgaard.net/curriculum-vitae</pre>`
       }
       return `<pre>cat: ${escapeHtml(arg)}: No such file or directory</pre>`
 

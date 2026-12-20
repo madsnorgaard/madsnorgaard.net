@@ -23,7 +23,7 @@ async function drawTriangle(page: Page) {
 
 test.describe('Draw it, then let the circles draw it', () => {
   test('starts empty, a preset builds the machine, the slider goes to exact', async ({ page }) => {
-    await page.goto('/lab/draw')
+    await page.goto('/lab/draw-it-then-let-the-circles-draw-it')
     await expect(page.locator('.pad__hint')).toBeVisible()
     await expect(page.locator('.epi__canvas')).toHaveCount(0)
     await page.getByRole('button', { name: 'Heart' }).click()
@@ -41,7 +41,7 @@ test.describe('Draw it, then let the circles draw it', () => {
   })
 
   test('a mouse stroke becomes a machine and a shareable link', async ({ page }) => {
-    await page.goto('/lab/draw')
+    await page.goto('/lab/draw-it-then-let-the-circles-draw-it')
     await drawTriangle(page)
     await expect(page.locator('.pad__hint')).toHaveCount(0)
     await expect(page.locator('.epi__canvas')).toBeVisible({ timeout: 20_000 })
@@ -54,7 +54,7 @@ test.describe('Draw it, then let the circles draw it', () => {
     expect(d.length).toBeGreaterThan(400)
 
     // Opening the link reproduces the drawing and the card renders it.
-    await page.goto(`/lab/draw?d=${d}&n=20`)
+    await page.goto(`/lab/draw-it-then-let-the-circles-draw-it?d=${d}&n=20`)
     await expect(page.locator('.epi__canvas')).toBeVisible({ timeout: 20_000 })
     await expect(page.locator('.epi__n')).toHaveText('N = 20')
     await expect(page.locator('.pad__hint')).toHaveCount(0)
@@ -68,7 +68,7 @@ test.describe('Draw it, then let the circles draw it', () => {
   })
 
   test('Clear empties the machine', async ({ page }) => {
-    await page.goto('/lab/draw')
+    await page.goto('/lab/draw-it-then-let-the-circles-draw-it')
     await page.getByRole('button', { name: 'Star' }).click()
     await expect(page.locator('.epi__canvas')).toBeVisible({ timeout: 20_000 })
     await page.getByRole('button', { name: 'Clear' }).click()
@@ -77,7 +77,7 @@ test.describe('Draw it, then let the circles draw it', () => {
   })
 
   test('garbage in ?d= is ignored', async ({ page }) => {
-    await page.goto('/lab/draw?d=not-a-drawing!!')
+    await page.goto('/lab/draw-it-then-let-the-circles-draw-it?d=not-a-drawing!!')
     await expect(page.locator('.pad__hint')).toBeVisible()
     const res = await page.request.get('/og/lab/draw.png?d=%%%')
     expect(res.status()).toBe(200) // falls back to the heart
@@ -85,6 +85,6 @@ test.describe('Draw it, then let the circles draw it', () => {
 
   test('listed on the lab index', async ({ page }) => {
     await page.goto('/lab')
-    await expect(page.locator('.lab-list__item').nth(4)).toHaveAttribute('href', '/lab/draw')
+    await expect(page.locator('.lab-list__item').nth(4)).toHaveAttribute('href', '/lab/draw-it-then-let-the-circles-draw-it')
   })
 })
