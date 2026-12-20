@@ -1,5 +1,6 @@
 <template>
   <div>
+    <a href="#main" class="skip-link">Skip to content</a>
     <header class="site-header">
       <NuxtLink to="/" class="site-header__logo">Mads Nørgaard</NuxtLink>
 
@@ -18,7 +19,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
