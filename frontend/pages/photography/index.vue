@@ -38,7 +38,7 @@
             class="collection-grid__image"
           />
         </div>
-        <p v-if="project.categories?.length" class="collection-grid__cat">{{ project.categories[0].name }}</p>
+        <p class="collection-grid__cat">{{ project.categories?.[0]?.name ?? 'Photo essay' }}<template v-if="project.featuredImage?.exif?.year">, {{ project.featuredImage.exif.year }}</template></p>
         <h2 class="collection-grid__title">{{ project.title }}</h2>
       </NuxtLink>
     </div>

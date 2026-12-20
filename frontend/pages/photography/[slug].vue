@@ -14,10 +14,10 @@
         >{{ project.title }}</h1>
 
         <div class="post-header__meta">
-          <time v-if="project.date" class="text-mono text-mono--sm" style="color: var(--color-muted);" :datetime="project.date">
+          <time v-if="!photographed && project.date" class="text-mono text-mono--sm" style="color: var(--color-muted);" :datetime="project.date">
             {{ formatDate(project.date) }}
           </time>
-          <span v-if="project.content" class="post-header__reading-time">· {{ readingTime(project.content) }} min read</span>
+          <span v-if="photographed" class="post-header__reading-time">{{ photographed }}<template v-if="project.cameras?.length">, {{ project.cameras[0] }}</template></span>
           <div v-if="project.categories?.length" style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
             <NuxtLink
               v-for="cat in project.categories"
@@ -132,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import type { PhotoExif } from '~/types/photo'
 import { extractContentImages, photoCredit } from '~/utils/photo-credit'
 import { formatDate, readingTime } from '~/composables/useContentMeta'
 
@@ -158,6 +159,7 @@ interface GalleryImage {
   alt: string
   width: string
   height: string
+  mediaId: number | null
 }
 
 type ContentBlock =
@@ -203,6 +205,7 @@ const parsed = computed<{ blocks: ContentBlock[]; allImages: GalleryImage[] }>((
         alt: img.getAttribute('alt') || '',
         width: w || '',
         height: h || '',
+        mediaId: Number(img.className.match(/wp-image-(\d+)/)?.[1]) || null,
       })
     })
     return imgs
@@ -274,8 +277,24 @@ const lightboxImages = computed(() =>
     alt: img.alt,
     width: img.width,
     height: img.height,
+    meta: exifLine(img.mediaId ? project.value?.exif?.[img.mediaId] : null),
   }))
 )
+
+function exifLine(exif: PhotoExif | null | undefined): string | undefined {
+  if (!exif) return undefined
+  const taken = exif.takenAt
+    ? new Date(exif.takenAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    : null
+  const parts = [taken, exif.camera, exif.focalLength, exif.aperture, exif.shutter, exif.iso].filter(Boolean)
+  return parts.length ? parts.join(' · ') : undefined
+}
+
+const photographed = computed(() => {
+  const span = project.value?.years
+  if (!span) return ''
+  return span.from === span.to ? `Photographed ${span.from}` : `Photographed ${span.from}-${span.to}`
+})
 
 function openLightbox(index: number) {
   lightbox.index = index

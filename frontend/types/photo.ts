@@ -29,6 +29,18 @@ export interface FeaturedImage {
   width?: number | null
   height?: number | null
   variants?: WpImageVariant[]
+  exif?: PhotoExif | null
+}
+
+/** Capture data WordPress read from the file's EXIF at upload. */
+export interface PhotoExif {
+  takenAt: string | null
+  year: number | null
+  camera: string | null
+  focalLength: string | null
+  aperture: string | null
+  shutter: string | null
+  iso: string | null
 }
 
 /** A taxonomy term (series or subject). */

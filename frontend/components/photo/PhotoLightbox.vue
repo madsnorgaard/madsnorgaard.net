@@ -55,8 +55,11 @@
               <span class="lightbox__counter-sep">/</span>
               <span class="lightbox__counter-total">{{ pad(images.length) }}</span>
             </span>
-            <span v-if="dimensions" class="lightbox__dimensions">{{ dimensions }}</span>
-            <span v-if="showFilename && filename" class="lightbox__filename">{{ filename }}</span>
+            <span v-if="current?.meta" class="lightbox__meta">{{ current.meta }}</span>
+            <template v-else>
+              <span v-if="dimensions" class="lightbox__dimensions">{{ dimensions }}</span>
+              <span v-if="showFilename && filename" class="lightbox__filename">{{ filename }}</span>
+            </template>
 
             <!-- Optional slot for actions (likes / share / takedown). The wall
                  page fills this; the project page leaves it empty. -->
@@ -87,6 +90,8 @@ export interface LightboxImage {
   width?: string | number | null
   height?: string | number | null
   id?: number
+  /** Capture details shown in the HUD in place of the file name. */
+  meta?: string
 }
 
 const props = withDefaults(defineProps<{
@@ -371,6 +376,14 @@ onUnmounted(() => {
 .lightbox__dimensions::after {
   content: ']';
   color: var(--color-border);
+}
+
+.lightbox__meta {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lightbox__filename {

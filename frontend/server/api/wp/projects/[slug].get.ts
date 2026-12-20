@@ -30,6 +30,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const media = post._embedded?.['wp:featuredmedia']?.[0]
+  const content: string = post.content?.rendered ?? ''
+  const imageIds = [...content.matchAll(/wp-image-(\d+)/g)].map(m => Number(m[1]))
+  const exif = await fetchMediaExif(base, imageIds)
+  const exifList = Object.values(exif)
 
   const title = decodeEntities(post.title?.rendered ?? '')
   return {
@@ -39,7 +43,10 @@ export default defineEventHandler(async (event) => {
     wpSlug: post.slug ?? '',
     date: post.date ?? '',
     excerpt: stripTags(post.excerpt?.rendered ?? ''),
-    content: post.content?.rendered ?? '',
+    content,
+    exif,
+    years: yearSpan(exifList),
+    cameras: cameras(exifList),
     featuredImage: extractFeaturedImage(media),
     categories: extractProjectCats(post),
   }
