@@ -1,8 +1,8 @@
 <template>
   <div class="container" style="padding-top: 4rem;">
-    <h1 class="text-display text-display--section" style="margin-bottom: 1rem;">Photography</h1>
-    <p class="text-mono" style="color: var(--color-muted); margin-bottom: 2rem;">
-      Documentary photography collections
+    <h1 class="photo-index__title">Photography</h1>
+    <p class="photo-index__lede">
+      Documentary work from South Africa, Denmark and beyond<template v-if="data?.total">, {{ data.total }} essays</template>
     </p>
 
     <!-- Category filter -->
@@ -38,10 +38,8 @@
             class="collection-grid__image"
           />
         </div>
-        <div class="collection-grid__overlay">
-          <span class="collection-grid__title">{{ project.title }}</span>
-          <span v-if="project.categories?.length" class="collection-grid__cat">{{ project.categories[0].name }}</span>
-        </div>
+        <p v-if="project.categories?.length" class="collection-grid__cat">{{ project.categories[0].name }}</p>
+        <h2 class="collection-grid__title">{{ project.title }}</h2>
       </NuxtLink>
     </div>
     <p v-else class="text-mono" style="color: var(--color-muted); padding: 3rem 0;">
@@ -76,7 +74,7 @@ const currentCat = computed(() => route.query.cat as string | undefined)
 const { data } = await useFetch<any>('/api/wp/projects', {
   query: computed(() => ({
     page: currentPage.value,
-    per_page: 12,
+    per_page: 24,
     ...(currentCat.value ? { project_cat: currentCat.value } : {}),
   })),
 })
@@ -111,60 +109,68 @@ useHead({
 </script>
 
 <style scoped>
+.photo-index__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem;
+}
+
+.photo-index__lede {
+  color: var(--color-muted);
+  margin: 0 0 2.5rem;
+}
+
 .collection-grid {
   display: grid;
-  /* min(300px, 100%) so columns shrink below 300px on very narrow phones
-     instead of forcing a fixed track that overflows. */
-  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 3rem 1.5rem;
+  margin-top: 1rem;
 }
 
 .collection-grid__item {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-surface);
-  text-decoration: none;
+  display: block;
 }
 
 .collection-grid__image-wrap {
-  aspect-ratio: 3/2;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
+  background: var(--color-raised);
+  margin-bottom: 0.75rem;
 }
 
 .collection-grid__image {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 400ms ease;
+  transition: transform 500ms var(--ease);
 }
 
 .collection-grid__item:hover .collection-grid__image {
-  transform: scale(1.02);
-}
-
-.collection-grid__overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 1rem;
-  background: linear-gradient(transparent 40%, rgba(0, 0, 0, 0.75));
-}
-
-.collection-grid__title {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 500;
-  color: #F4F1EA;
-  line-height: 1.3;
+  transform: scale(1.015);
 }
 
 .collection-grid__cat {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: rgba(244, 241, 234, 0.75);
-  margin-top: 0.25rem;
+  color: var(--color-faint);
+  margin: 0 0 0.25rem;
+}
+
+.collection-grid__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0;
+  transition: color 150ms var(--ease);
+}
+
+.collection-grid__item:hover .collection-grid__title {
+  color: var(--color-accent);
 }
 
 .pagination {
