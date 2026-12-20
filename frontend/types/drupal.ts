@@ -30,6 +30,7 @@ export interface DrupalBlogPost {
   slug: string
   date: string
   coverImage?: DrupalImage
+  readingMinutes?: number
   tags: DrupalTag[]
   series?: DrupalTag
   // Canonical oEmbed video URL from field_video (media--remote_video). Undefined

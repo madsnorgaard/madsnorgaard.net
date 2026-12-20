@@ -33,7 +33,16 @@
 
       <!-- Featured image from Drupal (field_image), breaks out wider than the text -->
       <figure v-if="post.coverImage?.url" class="post-hero">
-        <img :src="post.coverImage.url" :alt="post.coverImage.alt || post.title" loading="eager" fetchpriority="high" decoding="async">
+        <NuxtPicture
+          :src="post.coverImage.url"
+          :alt="post.coverImage.alt || post.title"
+          :width="post.coverImage.width"
+          :height="post.coverImage.height"
+          format="avif,webp"
+          sizes="100vw lg:1080px"
+          loading="eager"
+          fetchpriority="high"
+        />
       </figure>
 
       <!-- Video from Drupal (field_video), near the top, breaks out to match the hero -->
@@ -164,7 +173,11 @@ useSchemaOrg([
   margin: 0 0 3rem;
 }
 
-.post-hero img {
+.post-hero picture {
+  display: block;
+}
+
+.post-hero :deep(img) {
   width: 100%;
   height: auto;
   display: block;

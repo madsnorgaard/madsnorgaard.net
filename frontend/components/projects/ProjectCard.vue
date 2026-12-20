@@ -1,12 +1,13 @@
 <template>
   <article class="project-card">
     <div class="project-card__image">
-      <img
+      <NuxtPicture
         v-if="project.coverImage"
         :src="project.coverImage.url"
         :alt="project.coverImage.alt || project.title"
+        format="avif,webp"
+        sizes="100vw sm:50vw lg:400px"
         loading="lazy"
-        decoding="async"
       />
       <span v-else class="project-card__initials" aria-hidden="true">{{ initials }}</span>
     </div>
@@ -81,7 +82,13 @@ const categoryLabel = computed(() => {
   margin-bottom: 1rem;
 }
 
-.project-card__image img {
+.project-card__image picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.project-card__image :deep(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;

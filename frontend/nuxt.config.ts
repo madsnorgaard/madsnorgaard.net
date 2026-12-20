@@ -89,7 +89,7 @@ export default defineNuxtConfig({
   },
 
   image: {
-    domains: ['photo.madsnorgaard.net'],
+    domains: ['photo.madsnorgaard.net', 'drupal.madsnorgaard.net'],
     quality: 80,
     format: ['avif', 'webp', 'jpg'],
   },
@@ -120,6 +120,7 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'alternate', type: 'application/rss+xml', title: 'Mads Nørgaard: Writing', href: '/feed.xml' },
         {
           rel: 'preconnect',
           href: 'https://fonts.googleapis.com',
