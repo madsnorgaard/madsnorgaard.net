@@ -12,8 +12,11 @@ export interface ShareCard {
   footer?: string
   imageUrl?: string | null
   theme?: 'paper' | 'darkroom'
-  /** JPEG keeps photo cards near 100 KB; resvg's PNG of a photograph is ~700 KB. */
-  format?: 'png' | 'jpeg'
+  /**
+   * resvg's PNG of a photograph is ~700 KB. JPEG brings it near 80 KB;
+   * 'png-small' stays PNG for URLs that must, quantised to a palette.
+   */
+  format?: 'png' | 'png-small' | 'jpeg'
 }
 
 const THEMES = {
@@ -124,10 +127,12 @@ export async function renderShareCard(card: ShareCard): Promise<Buffer> {
   return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng()
 }
 
-async function toJpeg(png: Buffer): Promise<Buffer | null> {
+async function compress(png: Buffer, format: 'png-small' | 'jpeg'): Promise<Buffer | null> {
   try {
     const { default: sharp } = await import('sharp')
-    return await sharp(png).jpeg({ quality: 84, mozjpeg: true }).toBuffer()
+    return format === 'jpeg'
+      ? await sharp(png).jpeg({ quality: 84, mozjpeg: true }).toBuffer()
+      : await sharp(png).png({ palette: true, quality: 90, effort: 8 }).toBuffer()
   }
   catch {
     return null
@@ -136,8 +141,9 @@ async function toJpeg(png: Buffer): Promise<Buffer | null> {
 
 export async function sendShareCard(event: Parameters<typeof setHeader>[0], card: ShareCard) {
   const png = await renderShareCard(card)
-  const jpeg = card.format === 'jpeg' ? await toJpeg(png) : null
-  setHeader(event, 'Content-Type', jpeg ? 'image/jpeg' : 'image/png')
+  const format = card.format ?? 'png'
+  const small = format === 'png' ? null : await compress(png, format)
+  setHeader(event, 'Content-Type', small && format === 'jpeg' ? 'image/jpeg' : 'image/png')
   setHeader(event, 'Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
-  return jpeg ?? png
+  return small ?? png
 }

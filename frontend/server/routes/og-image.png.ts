@@ -23,5 +23,6 @@ export default defineEventHandler(async (event) => {
     title: 'Developer and documentary photographer',
     imageUrl: cover,
     theme: 'paper',
+    format: 'png-small',
   })
 })
