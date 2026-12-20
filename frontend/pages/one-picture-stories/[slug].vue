@@ -1,7 +1,7 @@
 <template>
   <article v-if="post" class="post-page">
     <!-- Hero image (full-bleed) -->
-    <div v-if="post.featuredImage?.src" class="post-page__hero">
+    <div v-if="post.featuredImage?.src" class="post-page__hero theme-dark">
       <WpImage
         :image="post.featuredImage"
         eager
@@ -39,11 +39,12 @@
         >{{ tag.name }}</NuxtLink>
       </div>
 
-      <!-- Dimensions / meta line -->
-      <div v-if="post.featuredImage?.width" class="post-page__meta text-mono">
-        <span class="post-page__dim">[{{ post.featuredImage.width }}x{{ post.featuredImage.height }}]</span>
-        <span class="post-page__file">{{ filename }}</span>
-      </div>
+      <dl v-if="exifFacts.length" class="post-page__exif">
+        <div v-for="fact in exifFacts" :key="fact.label">
+          <dt>{{ fact.label }}</dt>
+          <dd>{{ fact.value }}</dd>
+        </div>
+      </dl>
     </div>
 
     <!-- Related one-picture stories -->
@@ -53,6 +54,7 @@
         <PostCard
           v-for="rp in relatedPosts"
           :key="rp.id"
+          class="reveal"
           :post="rp"
         />
       </div>
@@ -91,10 +93,18 @@ function formatDate(dateString: string) {
   })
 }
 
-const filename = computed(() => {
-  const src = post.value?.featuredImage?.src ?? ''
-  const parts = src.split('/')
-  return parts[parts.length - 1]?.replace(/\.[^.]+$/, '') ?? ''
+const exifFacts = computed(() => {
+  const exif = post.value?.featuredImage?.exif
+  if (!exif) return []
+  const taken = exif.takenAt
+    ? new Date(exif.takenAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    : null
+  const settings = [exif.focalLength, exif.aperture, exif.shutter, exif.iso].filter(Boolean).join(' · ')
+  return [
+    { label: 'Taken', value: taken },
+    { label: 'Camera', value: exif.camera },
+    { label: 'Settings', value: settings },
+  ].filter(f => f.value)
 })
 
 const _title = post.value?.title || 'Post'
@@ -122,13 +132,52 @@ useHead({
 .post-page__hero {
   display: flex;
   justify-content: center;
-  background: var(--color-surface);
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(0rem, 4vw, 3.5rem);
+  background: var(--color-bg);
 }
 
 .post-page__image {
-  width: 100%;
-  max-height: 85vh;
-  object-fit: contain;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 82vh;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-page__image {
+    animation: story-develop 1600ms var(--ease) both;
+  }
+}
+
+@keyframes story-develop {
+  from {
+    opacity: 0;
+    filter: brightness(1.8) contrast(0.6);
+  }
+}
+
+.post-page__exif {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 2rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.post-page__exif dt {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  margin-bottom: 0.25rem;
+}
+
+.post-page__exif dd {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .post-page__body {
@@ -248,26 +297,6 @@ useHead({
 }
 
 /* Terminal-style metadata line */
-.post-page__meta {
-  font-size: 0.75rem;
-  color: var(--color-muted);
-  opacity: 0.5;
-  display: flex;
-  gap: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.post-page__dim {
-  color: var(--color-border);
-}
-
-.post-page__file {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 30ch;
-}
 
 /* Related stories section */
 .post-page__related {

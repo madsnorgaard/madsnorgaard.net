@@ -2,17 +2,21 @@
   <div class="error-page">
     <!-- Site Header (matches default layout) -->
     <header class="site-header">
-      <NuxtLink to="/" class="site-header__logo">
-        Mads <span class="accent">Nørgaard</span>
-      </NuxtLink>
-      <nav>
-        <ul class="site-nav">
-          <li><NuxtLink to="/cv">CV</NuxtLink></li>
-          <li><NuxtLink to="/writing">Writing</NuxtLink></li>
-          <li><NuxtLink to="/projects">Projects</NuxtLink></li>
-          <li><NuxtLink to="/with">Stack</NuxtLink></li>
-        </ul>
-      </nav>
+      <NuxtLink to="/" class="site-header__logo">Mads Nørgaard</NuxtLink>
+
+      <div class="site-header__end">
+        <nav aria-label="Main">
+          <ul class="site-nav">
+            <li><NuxtLink to="/cv">CV</NuxtLink></li>
+            <li><NuxtLink to="/writing">Writing</NuxtLink></li>
+            <li><NuxtLink to="/projects">Projects</NuxtLink></li>
+            <li><NuxtLink to="/photography">Photographs</NuxtLink></li>
+            <li><NuxtLink to="/lab">Lab</NuxtLink></li>
+            <li><NuxtLink to="/with">Stack</NuxtLink></li>
+          </ul>
+        </nav>
+        <SiteSearch />
+      </div>
     </header>
 
     <main class="error-page__main">

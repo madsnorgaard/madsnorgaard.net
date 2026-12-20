@@ -3,14 +3,14 @@
     <p class="text-mono" style="font-size: 0.75rem; color: var(--color-muted); margin-bottom: 0.5rem;">
       Tag
     </p>
-    <h1 class="text-display text-display--section" style="margin-bottom: 0.5rem;">{{ data.term.name }}</h1>
+    <h1 class="text-display text-display--section enter" style="margin-bottom: 0.5rem;">{{ data.term.name }}</h1>
     <p v-if="data.term.description" class="text-mono" style="color: var(--color-muted); font-size: 0.85rem; margin-bottom: 2rem;">
       {{ data.term.description }}
     </p>
 
     <!-- Posts -->
     <section v-if="data.posts?.length" class="posts-list">
-      <article v-for="post in data.posts" :key="post.id" class="post-card">
+      <article v-for="post in data.posts" :key="post.id" class="post-card reveal">
         <NuxtLink v-if="post.featuredImage?.src" :to="`/one-picture-stories/${post.slug}`" class="post-card__thumb">
           <WpImage :image="post.featuredImage" :max-width="768" sizes="(max-width: 640px) 100vw, 200px" class="post-card__image" />
         </NuxtLink>

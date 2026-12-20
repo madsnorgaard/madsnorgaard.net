@@ -1,7 +1,7 @@
 <template>
   <div class="container" style="padding-top: 4rem;">
-    <h1 class="photo-index__title">Photography</h1>
-    <p class="photo-index__lede">
+    <h1 class="photo-index__title enter">Photography</h1>
+    <p class="photo-index__lede enter" style="--i: 1">
       Documentary work from South Africa, Denmark and beyond<template v-if="data?.total">, {{ data.total }} essays</template>
     </p>
 

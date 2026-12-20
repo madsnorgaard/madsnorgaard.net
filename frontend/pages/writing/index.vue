@@ -1,6 +1,6 @@
 <template>
   <div class="container" style="padding-top: 4rem;">
-    <h1 class="writing-index__title">Writing</h1>
+    <h1 class="writing-index__title enter">Writing</h1>
     <p class="writing-index__lede">
       Notes on Drupal, Nuxt, self-hosted infrastructure and civic tech.
       <a href="/feed.xml" class="writing-index__rss">RSS feed</a>
