@@ -1,9 +1,9 @@
-// GET /og/writing/<slug>.png
+// GET /og/writing/<slug>.jpg
 // Share card for an article: title, date and reading time on paper, with the
 // cover image when the article has one. Falls back to the site card.
 
 export default defineEventHandler(async (event) => {
-  const slug = event.path.match(/\/og\/writing\/([a-z0-9-]+)\.png/)?.[1] ?? ''
+  const slug = event.path.match(/\/og\/writing\/([a-z0-9-]+)\.jpg/)?.[1] ?? ''
   try {
     const post = await event.$fetch<any>(`/api/drupal/blog/${slug}`)
     const words = String(post.body ?? '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length
@@ -13,6 +13,7 @@ export default defineEventHandler(async (event) => {
       title: post.title,
       imageUrl: post.coverImage?.url,
       theme: 'paper',
+      format: 'jpeg',
     })
   }
   catch (err) {

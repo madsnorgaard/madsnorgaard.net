@@ -1,10 +1,10 @@
-// GET /og/photography/<slug>.png
+// GET /og/photography/<slug>.jpg
 // Share card for a photo essay: the cover photograph beside the title on the
 // darkroom ground, dated from the photographs' own EXIF. Falls back to the
 // site card.
 
 export default defineEventHandler(async (event) => {
-  const slug = event.path.match(/\/og\/photography\/([a-z0-9-]+)\.png/)?.[1] ?? ''
+  const slug = event.path.match(/\/og\/photography\/([a-z0-9-]+)\.jpg/)?.[1] ?? ''
   try {
     const essay = await event.$fetch<any>(`/api/wp/projects/${slug}`)
     const years = essay.years
@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
       title: essay.title,
       imageUrl: essay.featuredImage?.src,
       theme: 'darkroom',
+      format: 'jpeg',
     })
   }
   catch (err) {

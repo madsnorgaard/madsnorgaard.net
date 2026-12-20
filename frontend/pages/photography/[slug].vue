@@ -306,7 +306,7 @@ function openLightbox(index: number) {
 const _title = project.value?.title || 'Photography'
 const _desc = project.value?.excerpt || `${_title} - documentary photography collection`
 const _img = project.value?.featuredImage?.src || ''
-const _card = `https://madsnorgaard.net/og/photography/${project.value?.slug}.png`
+const _card = `https://madsnorgaard.net/og/photography/${project.value?.slug}.jpg`
 
 useHead({
   // Name in the title so Google Images and the name + photographer queries
@@ -318,7 +318,7 @@ useHead({
     { property: 'og:title',        content: _title },
     { property: 'og:description',  content: _desc },
     { property: 'og:image',        content: _card },
-    { property: 'og:image:type',   content: 'image/png' },
+    { property: 'og:image:type',   content: 'image/jpeg' },
     { property: 'og:image:width',  content: '1200' },
     { property: 'og:image:height', content: '630' },
     { property: 'og:url',          content: `https://madsnorgaard.net/photography/${project.value?.slug ?? route.params.slug}` },
