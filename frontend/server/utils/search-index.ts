@@ -9,8 +9,9 @@ interface Doc extends SearchHit {
 }
 
 const TTL = 10 * 60_000
-let cached: { at: number, docs: Doc[] } | null = null
-let building: Promise<Doc[]> | null = null
+const PARTIAL_TTL = 30_000
+let cached: { at: number, docs: Doc[], ttl: number } | null = null
+let building: Promise<{ docs: Doc[], complete: boolean }> | null = null
 
 export function normalise(text: string): string {
   return text
@@ -34,7 +35,7 @@ function doc(kind: SearchKind, title: string, url: string, snippet: string, tags
   }
 }
 
-async function build(event: H3Event): Promise<Doc[]> {
+async function build(event: H3Event): Promise<{ docs: Doc[], complete: boolean }> {
   const get = <T>(url: string, query?: Record<string, unknown>) =>
     event.$fetch<T>(url, { query }).catch(() => null)
 
@@ -45,6 +46,7 @@ async function build(event: H3Event): Promise<Doc[]> {
     get<any[]>('/api/drupal/projects'),
   ])
 
+  const complete = !!blog && !!essays && !!stories && !!projects
   const docs: Doc[] = []
 
   for (const post of blog?.posts ?? []) {
@@ -72,15 +74,16 @@ async function build(event: H3Event): Promise<Doc[]> {
     doc('Page', 'Cold Turkey wall', '/photographs/cold-turkey-cape-town', 'Every photograph from the Cold Turkey nights in Cape Town, 2008-2013', ['party', 'music', 'event', 'cape town']),
   )
 
-  return docs
+  return { docs, complete }
 }
 
 export async function searchIndex(event: H3Event): Promise<Doc[]> {
-  if (cached && Date.now() - cached.at < TTL) return cached.docs
+  if (cached && Date.now() - cached.at < cached.ttl) return cached.docs
   building ??= build(event).finally(() => { building = null })
-  const docs = await building
-  if (docs.length) cached = { at: Date.now(), docs }
-  return cached?.docs ?? docs
+  const { docs, complete } = await building
+  if (complete || !cached) cached = { at: Date.now(), docs, ttl: complete ? TTL : PARTIAL_TTL }
+  else cached = { ...cached, at: Date.now(), ttl: PARTIAL_TTL }
+  return cached.docs
 }
 
 export function rank(docs: Doc[], query: string, limit = 12): SearchHit[] {
