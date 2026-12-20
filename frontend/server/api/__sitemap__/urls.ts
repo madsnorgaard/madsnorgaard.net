@@ -82,6 +82,24 @@ export default defineSitemapEventHandler(async (event) => {
   }
   catch { /* WP unavailable */ }
 
+  // One-picture stories: WP posts, one photograph each
+  try {
+    const posts = await $fetch<any[]>(
+      `${photoBase}/wp-json/wp/v2/posts?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
+    )
+    for (const post of posts ?? []) {
+      const media = post._embedded?.['wp:featuredmedia']?.[0]
+      urls.push({
+        loc: `/one-picture-stories/${post.slug}`,
+        lastmod: post.modified,
+        changefreq: 'yearly',
+        priority: 0.6,
+        ...(media?.source_url && { images: [{ loc: media.source_url, title: decodeEntities(post.title?.rendered ?? '') }] }),
+      })
+    }
+  }
+  catch { /* WP unavailable */ }
+
   // Photo stories from WP (with featured images)
   try {
     const storyData = await $fetch<any[]>(
