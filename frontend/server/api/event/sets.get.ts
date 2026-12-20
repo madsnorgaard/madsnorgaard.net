@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
 
   // Resolve the parent term ID.
   const parents = await wpFetch<any[]>(
-    `${base}/wp-json/wp/v2/event-sets?slug=${encodeURIComponent(EVENT_SLUG)}&_fields=id,slug&per_page=1`
+    `${base}/wp-json/wp/v2/event-sets?slug=${encodeURIComponent(EVENT_SLUG)}&_fields=id,slug&per_page=1`, { fresh: true }
   )
   const parentId = Array.isArray(parents) && parents[0]?.id ? Number(parents[0].id) : 0
   if (!parentId) {
@@ -29,7 +29,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const children = await wpFetch<any[]>(
-    `${base}/wp-json/wp/v2/event-sets?parent=${parentId}&per_page=100&orderby=name&order=asc&_fields=id,name,slug,count,parent`
+    `${base}/wp-json/wp/v2/event-sets?parent=${parentId}&per_page=100&orderby=name&order=asc&_fields=id,name,slug,count,parent`, { fresh: true }
   )
 
   const sets = (Array.isArray(children) ? children : [])

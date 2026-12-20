@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const post = await wpFetch<any>(
-    `${base}/wp-json/wp/v2/event-photos/${id}?_embed=wp:featuredmedia,wp:term`
+    `${base}/wp-json/wp/v2/event-photos/${id}?_embed=wp:featuredmedia,wp:term`, { fresh: true }
   )
   if (!post?.id) {
     throw createError({ statusCode: 404, statusMessage: 'Photo not found' })

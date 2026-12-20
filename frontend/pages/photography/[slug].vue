@@ -313,6 +313,8 @@ const photographed = computed(() => {
   return span.from === span.to ? `${span.from}` : `${span.from}-${span.to}`
 })
 
+useCacheGuard(() => !!essays.value?.projects?.length && !!project.value?.content)
+
 const nextEssay = computed(() => {
   const list = (essays.value?.projects ?? []).filter((e: any) => e.featuredImage?.src)
   if (list.length < 2) return null

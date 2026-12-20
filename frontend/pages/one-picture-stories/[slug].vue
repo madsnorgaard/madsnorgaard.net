@@ -78,6 +78,8 @@ const { data: catData } = await useFetch<any>(`/api/wp/categories/${firstCatSlug
   query: { per_page: 4 },
 })
 
+useCacheGuard(() => !!catData.value?.posts?.length)
+
 const relatedPosts = computed(() =>
   (catData.value?.posts ?? [])
     .filter((p: any) => p.id !== post.value?.id && p.featuredImage?.src)

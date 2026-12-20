@@ -58,6 +58,8 @@ const [{ data: allProjects }, { data: repos }] = await Promise.all([
   useFetch<GitHubRepo[]>('/api/github/repos'),
 ])
 
+useCacheGuard(() => !!allProjects.value?.length && !!repos.value?.length)
+
 const selectedSphere = ref<SphereValue>('all')
 
 const sphere = computed<SphereValue>({

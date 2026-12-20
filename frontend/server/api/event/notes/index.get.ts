@@ -13,13 +13,13 @@ export default defineEventHandler(async (event) => {
 
   // Resolve the night's term id (WP taxonomy filters want ids, not slugs).
   const terms = await wpFetch<any[]>(
-    `${base}/wp-json/wp/v2/event-sets?slug=${encodeURIComponent(slug)}&_fields=id,slug&per_page=1`
+    `${base}/wp-json/wp/v2/event-sets?slug=${encodeURIComponent(slug)}&_fields=id,slug&per_page=1`, { fresh: true }
   )
   const termId = Array.isArray(terms) && terms[0]?.id ? Number(terms[0].id) : 0
   if (!termId) return { notes: [] }
 
   const posts = await wpFetch<any[]>(
-    `${base}/wp-json/wp/v2/event-notes?event_set=${termId}&status=publish&per_page=50&orderby=date&order=desc`
+    `${base}/wp-json/wp/v2/event-notes?event_set=${termId}&status=publish&per_page=50&orderby=date&order=desc`, { fresh: true }
   )
 
   const notes = (Array.isArray(posts) ? posts : []).map((p: any) => ({

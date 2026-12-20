@@ -81,6 +81,8 @@ const { data } = await useFetch<any>('/api/wp/projects', {
 
 // Full category list so every pill stays visible while a filter is active
 const { data: catData } = await useFetch<any>('/api/wp/project-categories')
+
+useCacheGuard(() => !!data.value?.projects?.length && !!catData.value?.categories?.length)
 const categories = computed(() => catData.value?.categories ?? [])
 
 function pageLink(page: number) {

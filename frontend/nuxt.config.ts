@@ -222,14 +222,11 @@ export default defineNuxtConfig({
     '/og-image.png': { swr: false, cache: false },
     '/_ipx/**': { swr: false, cache: false },
 
-    // Photo API route caching
+    // WP-backed routes cache upstream in wpFetch, which never stores a failed
+    // response. A page-level cache here would keep an empty answer from a WP
+    // blip for five minutes, so these recompute from the upstream cache.
+    '/api/wp/**': { swr: false, cache: false },
     '/api/photo/**': { swr: 300 },
-    '/api/wp/stories/**': { swr: 300 },
-    '/api/wp/series/**': { swr: 600 },
-    '/api/wp/subjects/**': { swr: 600 },
-    '/api/wp/categories/**': { swr: 600 },
-    '/api/wp/tags/**': { swr: 600 },
-    '/api/wp/posts/**': { swr: 300 },
 
     '/**': {
       swr: 300, // cache rendered pages for 5 minutes, revalidate in background

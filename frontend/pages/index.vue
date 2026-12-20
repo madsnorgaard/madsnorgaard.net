@@ -197,6 +197,8 @@ const [{ data: about }, { data: posts }, { data: projects }, { data: status }, {
   useFetch<any>('/api/wp/projects', { query: { per_page: 10 } }).catch(() => ({ data: ref(null) })),
 ])
 
+useCacheGuard(() => !!stories.value?.length && !!essays.value?.projects?.length && !!posts.value?.posts?.length && !!projects.value?.length && !!about.value)
+
 const essaysWithImages = computed(() =>
   (essays.value?.projects ?? []).filter((e: any) => e.featuredImage?.src).slice(0, 7),
 )

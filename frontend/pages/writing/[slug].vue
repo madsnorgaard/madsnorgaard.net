@@ -97,6 +97,8 @@ if (post.value?.slug && post.value.slug !== route.params.slug) {
 
 const { data: recent } = await useFetch<any>('/api/drupal/blog', { query: { page: 1, limit: 12 } })
 
+useCacheGuard(() => !!recent.value?.posts?.length)
+
 const moreReading = computed(() => {
   const list = (recent.value?.posts ?? []).filter((p: DrupalBlogPost) => p.slug !== post.value?.slug && !isChangelogPost(p))
   const withCover = list.filter((p: DrupalBlogPost) => p.coverImage)
