@@ -3,6 +3,11 @@
     <h2 id="status-block-label" class="status-block__label">Now</h2>
 
     <dl class="status-block__grid">
+      <div v-if="focus" class="status-block__row">
+        <dt>Focus</dt>
+        <dd>{{ focus }}</dd>
+      </div>
+
       <div class="status-block__row">
         <dt>Location</dt>
         <dd>{{ status?.location ?? 'Skanderborg, Denmark' }}</dd>
@@ -51,6 +56,7 @@ import type { StatusBlock as StatusBlockType } from '~/types/status'
 
 const props = defineProps<{
   status: StatusBlockType | null
+  focus?: string
 }>()
 
 const availabilityLabel = computed(() => {

@@ -40,7 +40,7 @@
               :sizes="i === 0 ? '(max-width: 760px) 100vw, 60vw' : '(max-width: 760px) 100vw, 30vw'"
             />
           </div>
-          <p class="essay__meta">{{ essay.categories?.[0]?.name ?? 'Photo essay' }}</p>
+          <p class="essay__meta">{{ essay.categories?.[0]?.name ?? 'Photo essay' }}<template v-if="essay.featuredImage?.exif?.year">, {{ essay.featuredImage.exif.year }}</template></p>
           <h3 class="essay__title">{{ essay.title }}</h3>
         </NuxtLink>
       </div>
@@ -48,7 +48,7 @@
 
     <section class="home-split container">
       <aside class="home-split__now">
-        <StatusBlock :status="status" />
+        <StatusBlock :status="status" :focus="about?.currentFocus" />
       </aside>
 
       <div class="home-split__writing">
@@ -64,7 +64,25 @@
             class="writing-item"
             :class="{ 'writing-item--lead': i === 0 }"
           >
-            <time class="writing-item__date" :datetime="post.date">{{ formatDate(post.date) }}</time>
+            <NuxtLink
+              v-if="i === 0 && post.coverImage"
+              :to="`/writing/${post.slug}`"
+              class="writing-item__cover"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <NuxtImg
+                :src="post.coverImage.url"
+                alt=""
+                width="1200"
+                height="630"
+                sizes="100vw md:760px"
+                format="webp"
+                fit="cover"
+                loading="lazy"
+              />
+            </NuxtLink>
+            <time class="writing-item__date" :datetime="post.date">{{ formatDate(post.date) }}<template v-if="i === 0 && post.readingMinutes">, {{ post.readingMinutes }} min read</template></time>
             <h3 class="writing-item__title">
               <NuxtLink :to="`/writing/${post.slug}`">{{ post.title }}</NuxtLink>
             </h3>
@@ -485,6 +503,27 @@ useHead({
   line-height: 1.12;
   letter-spacing: -0.015em;
   margin: 0.5rem 0 0.75rem;
+}
+
+.writing-item__cover {
+  display: block;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-raised);
+  margin-bottom: 1.25rem;
+}
+
+.writing-item__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--ease);
+}
+
+.writing-item--lead:hover .writing-item__cover img {
+  transform: scale(1.015);
 }
 
 .writing-item__teaser {
