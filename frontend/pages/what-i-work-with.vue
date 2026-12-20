@@ -78,7 +78,12 @@ const stack = [
   },
 ]
 
-useHead({ title: 'Stack' })
+useHead({
+  title: 'What I work with',
+  meta: [
+    { name: 'description', content: 'The tools Mads Nørgaard works with: Drupal, Nuxt, Docker and the self-hosted infrastructure behind his projects, from daily drivers to the ones he retired.' },
+  ],
+})
 </script>
 
 <style scoped>

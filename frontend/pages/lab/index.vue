@@ -38,7 +38,7 @@ const siteUrl = (useRuntimeConfig().public?.siteUrl as string) || 'https://madsn
 const ogImage = `${siteUrl}/og/lab/fourier-south-africa.png`
 
 useSeoMeta({
-  title: 'Lab · Mads Nørgaard',
+  title: 'Lab',
   description: 'Interactive maths and map experiments using South Africa and Denmark: Fourier epicycles, the coastline paradox and more.',
   ogImage,
   ogImageWidth: 1200,

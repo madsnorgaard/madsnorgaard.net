@@ -131,6 +131,9 @@ useHead(() => ({
   title: currentTag.value
     ? `Writing: ${currentTag.value}`
     : 'Writing',
+  meta: [
+    { name: 'description', content: 'Writing by Mads Nørgaard on Drupal, Nuxt, self-hosted infrastructure, open source and civic tech in Denmark and South Africa.' },
+  ],
 }))
 </script>
 
@@ -170,7 +173,7 @@ useHead(() => ({
 
 .tag-filter__count {
   margin-left: 0.375rem;
-  opacity: 0.6;
+  opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }
 

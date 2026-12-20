@@ -39,7 +39,7 @@ export default defineEventHandler(async (event) => {
   const posts = (data?.data ?? []).map((node: any): DrupalBlogPost => ({
     id: node.id,
     title: node.attributes?.title ?? '',
-    teaser: node.attributes?.body?.summary || truncate(node.attributes?.body?.value ?? '', 200),
+    teaser: node.attributes?.body?.summary || summarise(node.attributes?.body?.value ?? ''),
     body: node.attributes?.body?.processed ?? '',
     slug: titleSlug(node.attributes?.title ?? '') || node.id,
     date: node.attributes?.created ?? '',
@@ -51,11 +51,6 @@ export default defineEventHandler(async (event) => {
 
   return { posts, total, page, limit }
 })
-
-function truncate(str: string, len: number) {
-  const plain = str.replace(/<[^>]+>/g, '')
-  return plain.length <= len ? plain : plain.slice(0, len).replace(/\s+\S*$/, '') + '…'
-}
 
 function resolveTags(refs: any[], included: any[]) {
   return refs.map((ref: any) => {

@@ -72,7 +72,7 @@ function transformNode(node: any, included: any[]): DrupalBlogPost {
   return {
     id: node.id,
     title: node.attributes?.title ?? '',
-    teaser: node.attributes?.field_teaser ?? node.attributes?.body?.summary ?? '',
+    teaser: node.attributes?.field_teaser || node.attributes?.body?.summary || summarise(node.attributes?.body?.processed ?? ''),
     body: node.attributes?.body?.processed ?? '',
     slug: titleSlug(node.attributes?.title ?? '') || node.id,
     date: node.attributes?.created ?? '',

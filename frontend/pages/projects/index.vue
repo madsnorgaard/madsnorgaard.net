@@ -97,7 +97,12 @@ const sphereOptions = computed(() => {
   ].filter(option => option.value === 'all' || option.count > 0)
 })
 
-useHead({ title: 'Projects' })
+useHead({
+  title: 'Projects',
+  meta: [
+    { name: 'description', content: 'Drupal and Nuxt platforms built or run by Mads Nørgaard: Nordisk Film, OS2udoglær, ÅbenForms, South African History Online and more, with the open source behind them.' },
+  ],
+})
 </script>
 
 <style scoped>
