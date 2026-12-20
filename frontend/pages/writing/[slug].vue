@@ -39,7 +39,7 @@
           :width="post.coverImage.width"
           :height="post.coverImage.height"
           format="avif,webp"
-          sizes="100vw lg:1080px"
+          sizes="xs:100vw lg:1080px"
           loading="eager"
           fetchpriority="high"
         />

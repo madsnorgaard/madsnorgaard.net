@@ -220,6 +220,7 @@ export default defineNuxtConfig({
     // Same for the default card: the catch-all page cache below serialises a
     // binary body to JSON, which is what production served at /og-image.png.
     '/og-image.png': { swr: false, cache: false },
+    '/_ipx/**': { swr: false, cache: false },
 
     // Photo API route caching
     '/api/photo/**': { swr: 300 },

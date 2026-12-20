@@ -5,7 +5,7 @@
       <WpImage
         :image="post.featuredImage"
         eager
-        sizes="100vw"
+        sizes="xs:100vw"
         class="post-page__image"
       />
     </div>

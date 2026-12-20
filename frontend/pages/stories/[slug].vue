@@ -22,7 +22,7 @@
       <WpImage
         :image="story.featuredImage"
         eager
-        sizes="100vw"
+        sizes="xs:100vw"
         class="story-page__featured-image"
       />
     </div>
