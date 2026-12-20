@@ -207,6 +207,9 @@ export default defineNuxtConfig({
     // them — a transient WP failure would freeze the fallback redirect for
     // every share of that photo until the cache expired.
     '/og/**': { swr: false, cache: false },
+    // Same for the default card: the catch-all page cache below serialises a
+    // binary body to JSON, which is what production served at /og-image.png.
+    '/og-image.png': { swr: false, cache: false },
 
     // Photo API route caching
     '/api/photo/**': { swr: 300 },
