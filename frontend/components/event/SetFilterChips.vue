@@ -64,14 +64,14 @@ function select(slug: string | null) {
 .chip:hover { color: var(--color-text); border-color: var(--color-muted); }
 
 .chip--on {
-  color: var(--color-accent);
+  color: var(--color-text);
   border-color: var(--color-accent);
   background: var(--color-accent-dim);
 }
 
 .chip__count {
-  font-size: 0.6rem;
-  color: var(--color-border);
+  font-size: 0.75rem;
+  color: var(--color-faint);
 }
-.chip--on .chip__count { color: var(--color-accent); }
+.chip--on .chip__count { color: var(--color-muted); }
 </style>

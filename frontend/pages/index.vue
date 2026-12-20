@@ -546,6 +546,7 @@ useHead({
   font-weight: 400;
   line-height: 1.25;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .writing-item__title a {

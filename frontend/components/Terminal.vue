@@ -1131,7 +1131,7 @@ onUnmounted(() => {
 
 .terminal__label {
   font-size: 0.75rem;
-  color: #6B6763;
+  color: #A39C91;
   flex: 1;
 }
 

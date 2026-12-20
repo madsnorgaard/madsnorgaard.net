@@ -23,7 +23,7 @@
       </a>
     </div>
 
-    <button class="mix__toggle" type="button" @click="toggle">
+    <button class="mix__toggle" type="button" :aria-label="label" @click="toggle">
       <span class="mix__eq" :class="{ 'mix__eq--on': playing }" aria-hidden="true">
         <i></i><i></i><i></i>
       </span>
