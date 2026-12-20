@@ -34,7 +34,10 @@ export default defineEventHandler(async (event) => {
 
   const essay = path.match(/^\/proj\/([a-z0-9-]+)$/)
   if (essay) {
-    const project = await event.$fetch<{ slug?: string }>(`/api/wp/projects/${essay[1]}`).catch(() => null)
+    const project = await event.$fetch<{ slug?: string }>(`/api/wp/projects/${essay[1]}`).catch((error) => {
+      if (error?.statusCode !== 404) throw createError({ statusCode: 503, statusMessage: 'Temporarily unavailable' })
+      return null
+    })
     if (project?.slug) return sendRedirect(event, `/photography/${project.slug}${url.search}`, 301)
   }
 })

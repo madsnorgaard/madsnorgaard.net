@@ -14,6 +14,7 @@ export default defineEventHandler(async (event) => {
   const base = config.photoSiteUrl
 
   const wpSlug = await resolveStorySlug(base, slug)
+  if (wpSlug === undefined) throw wpUnavailable()
   if (!wpSlug) {
     throw createError({ statusCode: 404, statusMessage: 'Post not found' })
   }
@@ -22,7 +23,8 @@ export default defineEventHandler(async (event) => {
     `${base}/wp-json/wp/v2/posts?slug=${encodeURIComponent(wpSlug)}&_embed=wp:featuredmedia,wp:term&status=publish`
   )
 
-  const post = posts?.[0]
+  if (!Array.isArray(posts)) throw wpUnavailable()
+  const post = posts[0]
   if (!post) {
     throw createError({ statusCode: 404, statusMessage: 'Post not found' })
   }

@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
   const base = config.photoSiteUrl
 
   const wpSlug = await resolveWpSlug(base, slug)
+  if (wpSlug === undefined) throw wpUnavailable()
   if (!wpSlug) {
     throw createError({ statusCode: 404, statusMessage: 'Project not found' })
   }
@@ -24,7 +25,8 @@ export default defineEventHandler(async (event) => {
     `${base}/wp-json/wp/v2/project?slug=${encodeURIComponent(wpSlug)}&_embed=wp:featuredmedia,wp:term&status=publish`
   )
 
-  const post = posts?.[0]
+  if (!Array.isArray(posts)) throw wpUnavailable()
+  const post = posts[0]
   if (!post) {
     throw createError({ statusCode: 404, statusMessage: 'Project not found' })
   }
@@ -68,7 +70,7 @@ function extractProjectCats(post: any) {
 
 let slugIndex: { at: number, entries: { slug: string, title: string }[] } | null = null
 
-async function resolveWpSlug(base: string, slug: string): Promise<string | null> {
+async function resolveWpSlug(base: string, slug: string): Promise<string | null | undefined> {
   if (!slugIndex || Date.now() - slugIndex.at > 5 * 60_000) {
     const entries = await wpFetch<any[]>(
       `${base}/wp-json/wp/v2/project?per_page=100&status=publish&_fields=slug,title`
@@ -83,7 +85,7 @@ async function resolveWpSlug(base: string, slug: string): Promise<string | null>
       }
     }
   }
-  if (!slugIndex) return null
+  if (!slugIndex) return undefined
   const byTitle = slugIndex.entries.find(e => titleSlug(e.title) === slug)
   if (byTitle) return byTitle.slug
   return slugIndex.entries.find(e => e.slug === slug)?.slug ?? null

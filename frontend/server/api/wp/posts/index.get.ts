@@ -8,7 +8,9 @@ export default defineEventHandler(async (event) => {
     `${base}/wp-json/wp/v2/posts?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=id,title,slug,date,excerpt,_links,_embedded`
   )
 
-  return (posts ?? [])
+  if (!Array.isArray(posts)) throw wpUnavailable()
+
+  return posts
     .map((post) => {
       const media = post._embedded?.['wp:featuredmedia']?.[0]
       return {

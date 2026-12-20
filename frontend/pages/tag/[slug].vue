@@ -52,10 +52,10 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const { data } = await useFetch<any>(`/api/wp/tags/${route.params.slug}`)
+const { data, error } = await useFetch<any>(`/api/wp/tags/${route.params.slug}`)
 
 if (!data.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Tag not found' })
+  throw fetchFailure(error.value, 'Tag not found')
 }
 
 function formatDate(dateString: string) {

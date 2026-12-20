@@ -52,10 +52,10 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const { data } = await useFetch<any>(`/api/wp/categories/${route.params.slug}`)
+const { data, error } = await useFetch<any>(`/api/wp/categories/${route.params.slug}`)
 
 if (!data.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Category not found' })
+  throw fetchFailure(error.value, 'Category not found')
 }
 
 function formatDate(dateString: string) {

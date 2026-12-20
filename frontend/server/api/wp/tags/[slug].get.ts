@@ -20,7 +20,8 @@ export default defineEventHandler(async (event) => {
   const terms = await wpFetch<any[]>(
     `${base}/wp-json/wp/v2/tags?slug=${encodeURIComponent(slug)}`
   )
-  const term = terms?.[0]
+  if (!Array.isArray(terms)) throw wpUnavailable()
+  const term = terms[0]
   if (!term) {
     throw createError({ statusCode: 404, statusMessage: 'Tag not found' })
   }
@@ -29,6 +30,7 @@ export default defineEventHandler(async (event) => {
   const { data: posts, total, totalPages } = await wpFetchWithHeaders<any[]>(
     `${base}/wp-json/wp/v2/posts?tags=${term.id}&per_page=${perPage}&page=${page}&_embed=wp:featuredmedia,wp:term&status=publish&orderby=date&order=desc`
   )
+  if (!Array.isArray(posts)) throw wpUnavailable()
 
   return {
     term: {

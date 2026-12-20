@@ -226,3 +226,8 @@ export function clampInt(value: unknown, min: number, max: number, fallback: num
   if (!Number.isFinite(n)) return fallback
   return Math.max(min, Math.min(max, Math.floor(n)))
 }
+
+/** For a WP call that failed, as opposed to one that found nothing. */
+export function wpUnavailable() {
+  return createError({ statusCode: 502, statusMessage: 'Photo archive unavailable' })
+}
