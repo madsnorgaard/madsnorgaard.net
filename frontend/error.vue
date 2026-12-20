@@ -89,7 +89,6 @@
       @keydown="handleKeydown"
     />
 
-    <AppCursor />
   </div>
 </template>
 
