@@ -330,7 +330,7 @@ function openLightbox(index: number) {
 // ─── SEO ────────────────────────────────────────────────────────
 
 const _title = project.value?.title || 'Photography'
-const _desc = project.value?.excerpt || `${_title} - documentary photography collection`
+const _desc = project.value?.summary || `${_title}: documentary photographs by Mads Nørgaard`
 const _img = project.value?.featuredImage?.src || ''
 const _card = `https://madsnorgaard.net/og/photography/${project.value?.slug}.jpg`
 

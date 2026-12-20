@@ -39,6 +39,7 @@ export default defineEventHandler(async (event) => {
     date: post.date ?? '',
     content: await hydrateGalleryImages(post.content?.rendered ?? '', base),
     excerpt: stripTags(post.excerpt?.rendered ?? ''),
+    summary: summarise(post.excerpt?.rendered || post.content?.rendered || '', 155),
     featuredImage: extractFeaturedImage(media),
     categories: extractTermGroup(post, 'category'),
     tags: extractTermGroup(post, 'post_tag'),

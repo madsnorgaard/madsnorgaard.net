@@ -97,6 +97,8 @@ const sphereOptions = computed(() => {
   ].filter(option => option.value === 'all' || option.count > 0)
 })
 
+usePageCard('projects')
+
 useHead({
   title: 'Projects',
   meta: [

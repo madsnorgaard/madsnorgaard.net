@@ -127,6 +127,8 @@ if (currentTag.value) {
   useRobotsRule('noindex, follow')
 }
 
+usePageCard('writing')
+
 useHead(() => ({
   title: currentTag.value
     ? `Writing: ${currentTag.value}`

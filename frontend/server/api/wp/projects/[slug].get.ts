@@ -45,6 +45,7 @@ export default defineEventHandler(async (event) => {
     wpSlug: post.slug ?? '',
     date: post.date ?? '',
     excerpt: stripTags(post.excerpt?.rendered ?? ''),
+    summary: summarise(post.excerpt?.rendered || content, 155),
     content,
     exif,
     years: yearSpan(exifList),

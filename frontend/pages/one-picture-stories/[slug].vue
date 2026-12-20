@@ -122,7 +122,7 @@ const exifFacts = computed(() => {
 })
 
 const _title = post.value?.title || 'Post'
-const _desc = post.value?.excerpt || _title
+const _desc = post.value?.summary || _title
 const _img = post.value?.featuredImage?.src || ''
 
 useHead({

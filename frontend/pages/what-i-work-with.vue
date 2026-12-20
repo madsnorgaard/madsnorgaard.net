@@ -78,6 +78,8 @@ const stack = [
   },
 ]
 
+usePageCard('what-i-work-with')
+
 useHead({
   title: 'What I work with',
   meta: [

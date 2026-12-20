@@ -94,6 +94,8 @@ function formatYear(dateString?: string) {
 
 const window = process.client ? globalThis.window : null
 
+usePageCard('curriculum-vitae')
+
 useHead({
   title: 'Curriculum Vitae',
   meta: [
