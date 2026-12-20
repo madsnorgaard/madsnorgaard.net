@@ -54,7 +54,6 @@ const cachedWp = defineCachedFunction(fetchWp, {
   name: 'wp-upstream',
   maxAge: 120,
   swr: true,
-  getKey: (url: string) => url,
   validate: (entry: { value?: WpResponse | null }) => !!entry.value,
 })
 
