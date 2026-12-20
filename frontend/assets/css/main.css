@@ -872,7 +872,10 @@ h3.text-label {
   }
 
   @supports (animation-timeline: view()) {
-    .reveal {
+    .reveal,
+    .post-body img,
+    .post-body pre,
+    .post-body blockquote {
       animation: reveal-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
