@@ -13,16 +13,18 @@
       see which way its lines run.
     </p>
 
-    <ClientOnly>
-      <LabNobelFlows v-if="rows.length && world" :rows="rows" :world="world" :initial="initialCountry" @update:selected="country = $event" />
-      <div v-else-if="failed" class="lab-error">
-        The Nobel Prize API did not answer just now. Try again in a minute.
-      </div>
-      <div v-else class="lab-placeholder lab-placeholder--wide" />
-      <template #fallback>
-        <div class="lab-placeholder lab-placeholder--wide" />
-      </template>
-    </ClientOnly>
+    <div class="lab-stage lab-stage--nobel">
+      <ClientOnly>
+        <LabNobelFlows v-if="rows.length && world" :rows="rows" :world="world" :initial="initialCountry" @update:selected="country = $event" />
+        <div v-else-if="failed" class="lab-error">
+          The Nobel Prize API did not answer just now. Try again in a minute.
+        </div>
+        <div v-else class="lab-placeholder lab-placeholder--wide" />
+        <template #fallback>
+          <div class="lab-placeholder lab-placeholder--wide" />
+        </template>
+      </ClientOnly>
+    </div>
     <LabShare
       slug="nobel-lines"
       title="Born here, won there"

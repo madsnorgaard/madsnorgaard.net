@@ -6,7 +6,7 @@
         v-if="photo.images?.full || photo.images?.large"
         :image="photo.images"
         eager
-        sizes="xs:100vw"
+        sizes="100vw"
         :alt="photo.title"
         class="photo-detail__image"
       />

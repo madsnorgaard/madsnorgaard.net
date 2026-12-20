@@ -13,12 +13,14 @@
       faster than South Africa.
     </p>
 
-    <ClientOnly>
-      <LabCoastline v-if="countries.length" :countries="countries" :default-ruler="initialRuler" @update:ruler="ruler = $event" />
-      <template #fallback>
-        <div class="lab-placeholder" />
-      </template>
-    </ClientOnly>
+    <div class="lab-stage lab-stage--coast">
+      <ClientOnly>
+        <LabCoastline v-if="countries.length" :countries="countries" :default-ruler="initialRuler" @update:ruler="ruler = $event" />
+        <template #fallback>
+          <div class="lab-placeholder" />
+        </template>
+      </ClientOnly>
+    </div>
     <LabShare
       slug="coastline-paradox"
       title="How long is Denmark?"

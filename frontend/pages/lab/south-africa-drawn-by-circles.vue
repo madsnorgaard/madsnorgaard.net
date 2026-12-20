@@ -13,20 +13,22 @@
       see how many circles it takes before the Cape Peninsula shows up.
     </p>
 
-    <ClientOnly>
-      <LabEpicycles
-        page="101"
-        label="Lab · Fourier / ZA"
-        v-if="shapes.length"
-        :shapes="shapes"
-        :default-n="initialN"
-        @update:n="n = $event"
-        aria-label="The outline of South Africa and Lesotho being drawn by chains of rotating circles"
-      />
-      <template #fallback>
-        <div class="lab-placeholder" />
-      </template>
-    </ClientOnly>
+    <div class="lab-stage lab-stage--epi">
+      <ClientOnly>
+        <LabEpicycles
+          page="101"
+          label="Lab · Fourier / ZA"
+          v-if="shapes.length"
+          :shapes="shapes"
+          :default-n="initialN"
+          @update:n="n = $event"
+          aria-label="The outline of South Africa and Lesotho being drawn by chains of rotating circles"
+        />
+        <template #fallback>
+          <div class="lab-placeholder" />
+        </template>
+      </ClientOnly>
+    </div>
     <LabShare
       slug="fourier-south-africa"
       title="South Africa, drawn by circles"

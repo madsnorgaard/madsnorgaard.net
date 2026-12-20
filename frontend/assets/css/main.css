@@ -680,6 +680,21 @@ h3.text-label {
   color: var(--color-text);
 }
 
+.lab-stage--epi { min-height: 830px; }
+.lab-stage--coast { min-height: 1050px; }
+.lab-stage--nobel { min-height: 1360px; }
+
+@media (max-width: 1023px) {
+  .lab-stage--coast { min-height: 860px; }
+  .lab-stage--nobel { min-height: 1240px; }
+}
+
+@media (max-width: 599px) {
+  .lab-stage--epi { min-height: 640px; }
+  .lab-stage--coast { min-height: 1150px; }
+  .lab-stage--nobel { min-height: 1350px; }
+}
+
 .lab-placeholder {
   width: 100%;
   aspect-ratio: 4 / 3;

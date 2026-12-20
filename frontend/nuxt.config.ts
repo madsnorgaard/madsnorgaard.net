@@ -7,6 +7,7 @@ export default defineNuxtConfig({
     '@nuxt/image',
     '@vueuse/nuxt',
     '@nuxtjs/seo',
+    '@nuxt/fonts',
   ],
 
   site: {
@@ -89,6 +90,19 @@ export default defineNuxtConfig({
     },
   },
 
+  fonts: {
+    defaults: {
+      weights: [400, 500],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+    },
+    families: [
+      { name: 'Newsreader', provider: 'google', weights: [400, 500], styles: ['normal', 'italic'] },
+      { name: 'IBM Plex Sans', provider: 'google' },
+      { name: 'IBM Plex Mono', provider: 'google' },
+    ],
+  },
+
   image: {
     domains: ['photo.madsnorgaard.net', 'drupal.madsnorgaard.net', 'madsnorgaard.net'],
     quality: 80,
@@ -122,19 +136,6 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'alternate', type: 'application/rss+xml', title: 'Mads Nørgaard: Writing', href: '/feed.xml' },
-        {
-          rel: 'preconnect',
-          href: 'https://fonts.googleapis.com',
-        },
-        {
-          rel: 'preconnect',
-          href: 'https://fonts.gstatic.com',
-          crossorigin: '',
-        },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap',
-        },
       ],
       script: [
         {
@@ -241,14 +242,11 @@ export default defineNuxtConfig({
           // w.soundcloud.com: the SoundCloud Widget API (player/api.js) that
           // drives the Cold Turkey mix player's play/pause.
           "script-src 'self' 'unsafe-inline' https://analytics.theazanianprepper.online https://w.soundcloud.com",
-          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-          "font-src 'self' https://fonts.gstatic.com",
+          "style-src 'self' 'unsafe-inline'",
+          "font-src 'self'",
           // https: covers YouTube poster thumbnails from i.ytimg.com
           "img-src 'self' data: https:",
-          // fonts.googleapis.com: the browser preloads the fonts stylesheet
-          // as a fetch, which connect-src governs (style-src alone still
-          // logged a violation on every page).
-          "connect-src 'self' https://analytics.theazanianprepper.online https://fonts.googleapis.com",
+          "connect-src 'self' https://analytics.theazanianprepper.online",
           // SoundCloud widget (Cold Turkey mix player); youtube-nocookie for the
           // click-to-load VideoEmbed player on article pages
           "frame-src https://w.soundcloud.com https://www.youtube-nocookie.com",

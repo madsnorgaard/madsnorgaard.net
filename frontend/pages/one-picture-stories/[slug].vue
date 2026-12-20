@@ -5,8 +5,9 @@
       <WpImage
         :image="post.featuredImage"
         eager
-        sizes="xs:100vw"
+        sizes="(max-width: 1400px) 100vw, 1400px"
         class="post-page__image"
+        :style="heroFrame"
       />
     </div>
 
@@ -64,12 +65,12 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const { data: post } = await useFetch<any>(`/api/wp/posts/${route.params.slug}`)
+const { data: post, error: postError } = await useFetch<any>(`/api/wp/posts/${route.params.slug}`)
 
 useHeroPreload(post.value?.featuredImage)
 
 if (!post.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Post not found' })
+  throw fetchFailure(postError.value, 'Post not found')
 }
 
 if (post.value.slug && post.value.slug !== route.params.slug) {
@@ -98,6 +99,13 @@ function formatDate(dateString: string) {
     day: 'numeric',
   })
 }
+
+const heroFrame = computed(() => {
+  const { width, height } = post.value?.featuredImage ?? {}
+  if (!width || !height) return undefined
+  const ratio = width / height
+  return { aspectRatio: `${width} / ${height}`, width: `min(100%, calc(82vh * ${ratio.toFixed(4)}))` }
+})
 
 const exifFacts = computed(() => {
   const exif = post.value?.featuredImage?.exif
@@ -143,10 +151,9 @@ useHead({
 }
 
 .post-page__image {
-  width: auto;
-  max-width: 100%;
+  display: block;
   height: auto;
-  max-height: 82vh;
+  object-fit: contain;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.4);
 }
 
