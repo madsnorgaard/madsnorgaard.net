@@ -49,7 +49,7 @@ function toPostSummary(post: any) {
   return {
     id: post.id,
     title: decodeEntities(post.title?.rendered ?? ''),
-    slug: post.slug ?? '',
+    slug: storySlug(post),
     date: post.date ?? '',
     excerpt: stripTags(post.excerpt?.rendered ?? ''),
     featuredImage: extractFeaturedImage(media),

@@ -40,7 +40,7 @@ function toStory(post: any) {
     title:   decodeEntities(post.title?.rendered ?? ''),
     caption: stripTags(post.content?.rendered ?? ''),
     date:    post.date ?? '',
-    slug:    post.slug ?? '',
+    slug:    storySlug(post),
     url:     post.link ?? '',
     image: {
       ...image,

@@ -49,7 +49,7 @@
 
     <!-- Related one-picture stories -->
     <section v-if="relatedPosts.length" class="post-page__related container">
-      <h2 class="post-page__related-heading">One picture stories</h2>
+      <h2 class="post-page__related-heading"><NuxtLink to="/one-picture-stories">One picture stories</NuxtLink></h2>
       <div class="projects-grid">
         <PostCard
           v-for="rp in relatedPosts"
@@ -70,6 +70,10 @@ useHeroPreload(post.value?.featuredImage)
 
 if (!post.value) {
   throw createError({ statusCode: 404, statusMessage: 'Post not found' })
+}
+
+if (post.value.slug && post.value.slug !== route.params.slug) {
+  await navigateTo(`/one-picture-stories/${post.value.slug}`, { redirectCode: 301, replace: true })
 }
 
 // Fetch related posts from the first category (exclude current post)
@@ -120,7 +124,7 @@ useHead({
     { property: 'og:title',        content: _title },
     { property: 'og:description',  content: _desc },
     { property: 'og:image',        content: _img },
-    { property: 'og:url',          content: `https://madsnorgaard.net/one-picture-stories/${route.params.slug}` },
+    { property: 'og:url',          content: `https://madsnorgaard.net/one-picture-stories/${post.value?.slug ?? route.params.slug}` },
     { property: 'og:type',         content: 'article' },
     { name: 'twitter:card',        content: 'summary_large_image' },
     { name: 'twitter:title',       content: _title },

@@ -62,7 +62,7 @@ export default defineSitemapEventHandler(async (event) => {
 
   // Photography projects from WP (with featured images)
   try {
-    const projData = await $fetch<any[]>(
+    const projData = await wpFetch<any[]>(
       `${photoBase}/wp-json/wp/v2/project?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
     )
     for (const post of projData ?? []) {
@@ -84,13 +84,13 @@ export default defineSitemapEventHandler(async (event) => {
 
   // One-picture stories: WP posts, one photograph each
   try {
-    const posts = await $fetch<any[]>(
+    const posts = await wpFetch<any[]>(
       `${photoBase}/wp-json/wp/v2/posts?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
     )
     for (const post of posts ?? []) {
       const media = post._embedded?.['wp:featuredmedia']?.[0]
       urls.push({
-        loc: `/one-picture-stories/${post.slug}`,
+        loc: `/one-picture-stories/${storySlug(post)}`,
         lastmod: post.modified,
         changefreq: 'yearly',
         priority: 0.6,
@@ -100,31 +100,9 @@ export default defineSitemapEventHandler(async (event) => {
   }
   catch { /* WP unavailable */ }
 
-  // Photo stories from WP (with featured images)
-  try {
-    const storyData = await $fetch<any[]>(
-      `${photoBase}/wp-json/wp/v2/stories?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
-    )
-    for (const post of storyData ?? []) {
-      const media = post._embedded?.['wp:featuredmedia']?.[0]
-      const images: SitemapImage[] = []
-      if (media?.source_url) {
-        images.push({ loc: media.source_url, title: decodeEntities(post.title?.rendered ?? '') })
-      }
-      urls.push({
-        loc: `/stories/${post.slug}`,
-        lastmod: post.modified,
-        changefreq: 'monthly',
-        priority: 0.6,
-        ...(images.length && { images }),
-      })
-    }
-  }
-  catch { /* WP unavailable */ }
-
   // Photo archive items from WP (with featured images)
   try {
-    const photoData = await $fetch<any[]>(
+    const photoData = await wpFetch<any[]>(
       `${photoBase}/wp-json/wp/v2/photos?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
     )
     for (const post of photoData ?? []) {
