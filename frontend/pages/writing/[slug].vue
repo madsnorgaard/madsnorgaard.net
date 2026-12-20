@@ -62,6 +62,10 @@ if (error.value) {
   throw createError({ statusCode: 404, statusMessage: 'Post not found' })
 }
 
+if (post.value?.slug && post.value.slug !== route.params.slug) {
+  await navigateTo(`/writing/${post.value.slug}`, { redirectCode: 301, replace: true })
+}
+
 // Commit-log posts (tagged "changelog" in Drupal) stay readable and linked but
 // are kept out of the index: they are thin and dilute what the site ranks for.
 // The sitemap source applies the same rule (server/api/__sitemap__/urls.ts).
@@ -111,7 +115,7 @@ useHead(() => ({
   title: post.value!.title,
   meta: [
     { name: 'description', content: post.value!.teaser },
-    { property: 'og:url',              content: `https://madsnorgaard.net/writing/${route.params.slug}` },
+    { property: 'og:url',              content: `https://madsnorgaard.net/writing/${post.value?.slug ?? route.params.slug}` },
     { property: 'og:title',            content: post.value!.title },
     { property: 'og:description',      content: post.value!.teaser },
     { property: 'og:type',             content: 'article' },

@@ -1,5 +1,9 @@
 // GET /api/wp/projects/:slug
-// Returns a single project by slug with full content (including gallery HTML).
+// Returns a single project with full content (including gallery HTML). The slug
+// is the title slug the site links to; the WP slug the old /proj/ URLs used
+// also resolves, and the response's `slug` says which URL is canonical.
+
+import { titleSlug } from '~/utils/title-slug'
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug') ?? ''
@@ -11,8 +15,13 @@ export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   const base = config.photoSiteUrl
 
+  const wpSlug = await resolveWpSlug(base, slug)
+  if (!wpSlug) {
+    throw createError({ statusCode: 404, statusMessage: 'Project not found' })
+  }
+
   const posts = await wpFetch<any[]>(
-    `${base}/wp-json/wp/v2/project?slug=${encodeURIComponent(slug)}&_embed=wp:featuredmedia,wp:term&status=publish`
+    `${base}/wp-json/wp/v2/project?slug=${encodeURIComponent(wpSlug)}&_embed=wp:featuredmedia,wp:term&status=publish`
   )
 
   const post = posts?.[0]
@@ -22,10 +31,12 @@ export default defineEventHandler(async (event) => {
 
   const media = post._embedded?.['wp:featuredmedia']?.[0]
 
+  const title = decodeEntities(post.title?.rendered ?? '')
   return {
     id: post.id,
-    title: decodeEntities(post.title?.rendered ?? ''),
-    slug: post.slug ?? '',
+    title,
+    slug: titleSlug(title) || post.slug || '',
+    wpSlug: post.slug ?? '',
     date: post.date ?? '',
     excerpt: stripTags(post.excerpt?.rendered ?? ''),
     content: post.content?.rendered ?? '',
@@ -46,4 +57,27 @@ function extractProjectCats(post: any) {
     }
   }
   return []
+}
+
+let slugIndex: { at: number, entries: { slug: string, title: string }[] } | null = null
+
+async function resolveWpSlug(base: string, slug: string): Promise<string | null> {
+  if (!slugIndex || Date.now() - slugIndex.at > 5 * 60_000) {
+    const entries = await wpFetch<any[]>(
+      `${base}/wp-json/wp/v2/project?per_page=100&status=publish&_fields=slug,title`
+    )
+    if (Array.isArray(entries)) {
+      slugIndex = {
+        at: Date.now(),
+        entries: entries.map(e => ({
+          slug: e.slug ?? '',
+          title: decodeEntities(e.title?.rendered ?? ''),
+        })),
+      }
+    }
+  }
+  if (!slugIndex) return null
+  const byTitle = slugIndex.entries.find(e => titleSlug(e.title) === slug)
+  if (byTitle) return byTitle.slug
+  return slugIndex.entries.find(e => e.slug === slug)?.slug ?? null
 }

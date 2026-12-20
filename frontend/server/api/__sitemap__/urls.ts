@@ -2,6 +2,7 @@
 // Includes image entries for Google Image indexing
 import { defineSitemapEventHandler } from '#imports'
 import { isChangelogTag } from '~/utils/changelog'
+import { titleSlug } from '~/utils/title-slug'
 
 interface SitemapImage {
   loc: string
@@ -40,8 +41,7 @@ export default defineSitemapEventHandler(async (event) => {
         return isChangelogTag(term?.attributes?.name)
       })
       if (isChangelog) continue
-      const alias = node.attributes?.path?.alias
-      const slug = alias?.replace(/^\/(blog|article)\//, '') || node.id
+      const slug = titleSlug(node.attributes?.title ?? '') || node.id
       const images: SitemapImage[] = []
       const imageRef = node.relationships?.field_image?.data
       if (imageRef) {
@@ -72,7 +72,7 @@ export default defineSitemapEventHandler(async (event) => {
         images.push({ loc: media.source_url, title: decodeEntities(post.title?.rendered ?? '') })
       }
       urls.push({
-        loc: `/proj/${post.slug}`,
+        loc: `/photography/${titleSlug(decodeEntities(post.title?.rendered ?? '')) || post.slug}`,
         lastmod: post.modified,
         changefreq: 'monthly',
         priority: 0.7,

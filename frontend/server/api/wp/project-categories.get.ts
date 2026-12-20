@@ -1,6 +1,6 @@
 // GET /api/wp/project-categories
 // Returns all non-empty project categories (project_cat taxonomy) used for
-// the filter pills on /archive and /proj. The taxonomy's REST base on the
+// the filter pills on /photography. The taxonomy's REST base on the
 // WP side is "project-categories".
 
 export default defineEventHandler(async (event) => {

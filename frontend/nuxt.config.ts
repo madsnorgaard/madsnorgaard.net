@@ -174,8 +174,7 @@ export default defineNuxtConfig({
     // so the old outbound redirects are gone (they formed loops with the photo
     // site's new redirects). Only paths with no apex page still redirect,
     // internally.
-    '/one-picture-stories/**': { redirect: { to: '/', statusCode: 301 } },
-    '/proj-cat/**': { redirect: { to: '/archive', statusCode: 301 } },
+    '/proj-cat/**': { redirect: { to: '/photography', statusCode: 301 } },
     // The Nobel experiment shipped as /lab/nobel-brain-drain; the framing changed, so did the URL.
     '/lab/nobel-brain-drain': { redirect: { to: '/lab/nobel-lines', statusCode: 301 } },
 

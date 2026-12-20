@@ -54,7 +54,7 @@
     </section>
 
     <div style="padding: 2rem 0;">
-      <NuxtLink to="/archive" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
+      <NuxtLink to="/photography" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
         Back to archive
       </NuxtLink>
     </div>

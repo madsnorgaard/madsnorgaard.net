@@ -7,6 +7,8 @@
 //   per_page   - Items per page (1-24, default 12)
 //   project_cat - Filter by project category slug
 
+import { titleSlug } from '~/utils/title-slug'
+
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   const base = config.photoSiteUrl
@@ -59,10 +61,12 @@ async function resolveProjectCat(base: string, slug: string): Promise<number | n
 
 function toProject(post: any) {
   const media = post._embedded?.['wp:featuredmedia']?.[0]
+  const title = decodeEntities(post.title?.rendered ?? '')
   return {
     id: post.id,
-    title: decodeEntities(post.title?.rendered ?? ''),
-    slug: post.slug ?? '',
+    title,
+    slug: titleSlug(title) || post.slug || '',
+    wpSlug: post.slug ?? '',
     date: post.date ?? '',
     excerpt: stripTags(post.excerpt?.rendered ?? ''),
     featuredImage: extractFeaturedImage(media),

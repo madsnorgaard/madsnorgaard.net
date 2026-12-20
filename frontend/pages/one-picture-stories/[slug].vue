@@ -108,7 +108,7 @@ useHead({
     { property: 'og:title',        content: _title },
     { property: 'og:description',  content: _desc },
     { property: 'og:image',        content: _img },
-    { property: 'og:url',          content: `https://madsnorgaard.net/post/${route.params.slug}` },
+    { property: 'og:url',          content: `https://madsnorgaard.net/one-picture-stories/${route.params.slug}` },
     { property: 'og:type',         content: 'article' },
     { name: 'twitter:card',        content: 'summary_large_image' },
     { name: 'twitter:title',       content: _title },

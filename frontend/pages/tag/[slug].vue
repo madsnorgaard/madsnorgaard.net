@@ -11,12 +11,12 @@
     <!-- Posts -->
     <section v-if="data.posts?.length" class="posts-list">
       <article v-for="post in data.posts" :key="post.id" class="post-card">
-        <NuxtLink v-if="post.featuredImage?.src" :to="`/post/${post.slug}`" class="post-card__thumb">
+        <NuxtLink v-if="post.featuredImage?.src" :to="`/one-picture-stories/${post.slug}`" class="post-card__thumb">
           <WpImage :image="post.featuredImage" :max-width="768" sizes="(max-width: 640px) 100vw, 200px" class="post-card__image" />
         </NuxtLink>
         <div class="post-card__body">
           <h2 class="post-card__title">
-            <NuxtLink :to="`/post/${post.slug}`" class="post-card__title-link">{{ post.title }}</NuxtLink>
+            <NuxtLink :to="`/one-picture-stories/${post.slug}`" class="post-card__title-link">{{ post.title }}</NuxtLink>
           </h2>
           <time v-if="post.date" class="post-card__date text-mono">{{ formatDate(post.date) }}</time>
           <p v-if="post.excerpt" class="post-card__excerpt">{{ post.excerpt }}</p>
@@ -43,7 +43,7 @@
     </p>
 
     <div style="padding: 2rem 0;">
-      <NuxtLink to="/archive" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
+      <NuxtLink to="/photography" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
         Back to archive
       </NuxtLink>
     </div>

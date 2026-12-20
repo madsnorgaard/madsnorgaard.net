@@ -45,7 +45,7 @@
           >{{ tag.name }}</span>
         </div>
         <NuxtLink
-          :to="`/post/${post.slug}`"
+          :to="`/one-picture-stories/${post.slug}`"
           class="post-card-flip__link"
           @click.stop
         >Read →</NuxtLink>

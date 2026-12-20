@@ -6,7 +6,7 @@
         <p class="hero__intro">{{ about?.intro ?? 'Self-taught senior developer and DevOps engineer. 15 years building on Drupal, PHP, Docker, and Linux. Currently at Eksponent. Also volunteering for South African History Online since 2018. Documentary photographer.' }}</p>
         <p class="hero__actions">
           <NuxtLink to="/cv" class="hero__action hero__action--primary">Read the CV</NuxtLink>
-          <NuxtLink to="/archive" class="hero__action">See the photographs</NuxtLink>
+          <NuxtLink to="/photography" class="hero__action">See the photographs</NuxtLink>
         </p>
         <StatusBlock :status="status" class="hero__status" />
       </div>

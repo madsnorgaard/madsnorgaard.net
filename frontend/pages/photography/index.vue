@@ -1,50 +1,51 @@
 <template>
   <div class="container" style="padding-top: 4rem;">
-    <h1 class="text-display text-display--section" style="margin-bottom: 1rem;">Portfolio</h1>
+    <h1 class="text-display text-display--section" style="margin-bottom: 1rem;">Photography</h1>
     <p class="text-mono" style="color: var(--color-muted); margin-bottom: 2rem;">
-      Photography projects
+      Documentary photography collections
     </p>
 
     <!-- Category filter -->
     <div v-if="categories.length" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem;">
       <NuxtLink
-        to="/proj"
+        to="/photography"
         class="filter-pill"
         :class="{ 'filter-pill--active': !currentCat }"
       >All</NuxtLink>
       <NuxtLink
         v-for="cat in categories"
         :key="cat.slug"
-        :to="`/proj?cat=${cat.slug}`"
+        :to="`/photography?cat=${cat.slug}`"
         class="filter-pill"
         :class="{ 'filter-pill--active': currentCat === cat.slug }"
       >{{ cat.name }}</NuxtLink>
     </div>
 
-    <!-- Project grid -->
-    <div v-if="data?.projects?.length" class="project-grid">
+    <!-- Project collections grid -->
+    <div v-if="data?.projects?.length" class="collection-grid">
       <NuxtLink
         v-for="project in data.projects"
         :key="project.id"
-        :to="`/proj/${project.slug}`"
-        class="project-grid__item"
+        :to="`/photography/${project.slug}`"
+        class="collection-grid__item"
       >
-        <div v-if="project.featuredImage?.src" class="project-grid__image-wrap">
+        <div class="collection-grid__image-wrap">
           <WpImage
+            v-if="project.featuredImage?.src"
             :image="project.featuredImage"
             :max-width="1024"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            class="project-grid__image"
+            class="collection-grid__image"
           />
         </div>
-        <div class="project-grid__info">
-          <h2 class="project-grid__title">{{ project.title }}</h2>
-          <p v-if="project.excerpt" class="project-grid__excerpt">{{ project.excerpt }}</p>
+        <div class="collection-grid__overlay">
+          <span class="collection-grid__title">{{ project.title }}</span>
+          <span v-if="project.categories?.length" class="collection-grid__cat">{{ project.categories[0].name }}</span>
         </div>
       </NuxtLink>
     </div>
     <p v-else class="text-mono" style="color: var(--color-muted); padding: 3rem 0;">
-      No projects yet.
+      No photo essays yet.
     </p>
 
     <!-- Pagination -->
@@ -87,76 +88,83 @@ const categories = computed(() => catData.value?.categories ?? [])
 function pageLink(page: number) {
   const q: Record<string, string> = { page: String(page) }
   if (currentCat.value) q.cat = currentCat.value
-  return { path: '/proj', query: q }
+  return { path: '/photography', query: q }
 }
 
 const firstImage = computed(() => data.value?.projects?.[0]?.featuredImage?.src || '')
 
 useHead({
-  title: 'Portfolio',
+  title: 'Photography',
   meta: [
-    { name: 'description',         content: 'Documentary photography portfolio by Mads Nørgaard' },
-    { property: 'og:title',        content: 'Portfolio | Mads Nørgaard' },
-    { property: 'og:description',  content: 'Documentary photography portfolio - assignments, editorial and personal work' },
+    { name: 'description',         content: 'Documentary photography archive by Mads Nørgaard. Cape Town, Johannesburg, Denmark and beyond.' },
+    { property: 'og:title',        content: 'Photography | Mads Nørgaard' },
+    { property: 'og:description',  content: 'Documentary photography collections from South Africa, Denmark and beyond' },
     { property: 'og:image',        content: firstImage },
-    { property: 'og:url',          content: 'https://madsnorgaard.net/proj' },
+    { property: 'og:url',          content: 'https://madsnorgaard.net/photography' },
     { property: 'og:type',         content: 'website' },
     { name: 'twitter:card',        content: 'summary_large_image' },
-    { name: 'twitter:title',       content: 'Portfolio | Mads Nørgaard' },
-    { name: 'twitter:description', content: 'Documentary photography portfolio' },
+    { name: 'twitter:title',       content: 'Photography | Mads Nørgaard' },
+    { name: 'twitter:description', content: 'Documentary photography collections' },
     { name: 'twitter:image',       content: firstImage },
   ],
 })
 </script>
 
 <style scoped>
-.project-grid {
+.collection-grid {
   display: grid;
+  /* min(300px, 100%) so columns shrink below 300px on very narrow phones
+     instead of forcing a fixed track that overflows. */
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
-.project-grid__item {
-  text-decoration: none;
-  transition: opacity 150ms;
-}
-
-.project-grid__item:hover {
-  opacity: 0.85;
-}
-
-.project-grid__image-wrap {
-  aspect-ratio: 3/2;
+.collection-grid__item {
+  position: relative;
   overflow: hidden;
   background: var(--color-surface);
-  margin-bottom: 0.75rem;
+  text-decoration: none;
 }
 
-.project-grid__image {
+.collection-grid__image-wrap {
+  aspect-ratio: 3/2;
+  overflow: hidden;
+}
+
+.collection-grid__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 300ms ease;
+  transition: transform 400ms ease;
 }
 
-.project-grid__item:hover .project-grid__image {
-  transform: scale(1.03);
+.collection-grid__item:hover .collection-grid__image {
+  transform: scale(1.02);
 }
 
-.project-grid__title {
+.collection-grid__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+  background: linear-gradient(transparent 40%, rgba(0, 0, 0, 0.75));
+}
+
+.collection-grid__title {
   font-family: var(--font-display);
   font-size: 1.125rem;
-  margin: 0 0 0.25rem;
+  font-weight: 500;
+  color: #F4F1EA;
+  line-height: 1.3;
 }
 
-.project-grid__excerpt {
-  color: var(--color-muted);
-  font-size: 0.85rem;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.collection-grid__cat {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: rgba(244, 241, 234, 0.75);
+  margin-top: 0.25rem;
 }
 
 .pagination {
@@ -172,9 +180,12 @@ useHead({
   font-size: 0.85rem;
   color: var(--color-accent);
   text-decoration: none;
+  transition: opacity 150ms;
 }
 
-.pagination__link:hover { opacity: 0.7; }
+.pagination__link:hover {
+  opacity: 0.7;
+}
 
 .pagination__info {
   font-size: 0.8rem;

@@ -1,6 +1,6 @@
 <template>
   <figure v-if="current" class="ops">
-    <NuxtLink :to="`/post/${current.slug}`" class="ops__frame" :aria-label="`Read the story: ${current.title}`">
+    <NuxtLink :to="`/one-picture-stories/${current.slug}`" class="ops__frame" :aria-label="`Read the story: ${current.title}`">
       <WpImage
         v-if="current.image"
         :key="current.id"
@@ -13,7 +13,7 @@
 
     <figcaption class="ops__caption">
       <p class="ops__title">
-        <NuxtLink :to="`/post/${current.slug}`">{{ current.title }}</NuxtLink>
+        <NuxtLink :to="`/one-picture-stories/${current.slug}`">{{ current.title }}</NuxtLink>
       </p>
 
       <div class="ops__bar">

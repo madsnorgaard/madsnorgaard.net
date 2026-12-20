@@ -2,6 +2,7 @@
 // Query params: page (1-indexed), limit (default 10), tag
 
 import type { DrupalBlogPost } from '~/types/drupal'
+import { titleSlug } from '~/utils/title-slug'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -38,7 +39,7 @@ export default defineEventHandler(async (event) => {
     title: node.attributes?.title ?? '',
     teaser: node.attributes?.body?.summary || truncate(node.attributes?.body?.value ?? '', 200),
     body: node.attributes?.body?.processed ?? '',
-    slug: extractSlug(node.attributes?.path?.alias ?? node.id),
+    slug: titleSlug(node.attributes?.title ?? '') || node.id,
     date: node.attributes?.created ?? '',
     coverImage: undefined,
     tags: resolveTags(node.relationships?.field_tags?.data ?? [], included),
@@ -47,10 +48,6 @@ export default defineEventHandler(async (event) => {
 
   return { posts, total, page, limit }
 })
-
-function extractSlug(alias: string) {
-  return alias.replace(/^\/(blog|article)\//, '') || alias
-}
 
 function truncate(str: string, len: number) {
   const plain = str.replace(/<[^>]+>/g, '')

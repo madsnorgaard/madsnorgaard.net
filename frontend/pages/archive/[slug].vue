@@ -54,7 +54,7 @@
     </div>
 
     <div style="padding: 2rem 0;">
-      <NuxtLink to="/archive" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
+      <NuxtLink to="/photography" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
         Back to archive
       </NuxtLink>
     </div>
@@ -80,7 +80,7 @@ function formatDate(dateString: string) {
   return d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
-const pageTitle = photo.value ? `${photo.value.archiveNumber ?? ''} ${photo.value.title}`.trim() : 'Archive'
+const pageTitle = photo.value ? `${photo.value.archiveNumber ?? ''} ${photo.value.title}`.trim() : 'Photograph'
 const pageDesc = photo.value?.excerpt || `${photo.value?.title} - ${photo.value?.location || 'documentary photography'}`
 const pageImage = photo.value?.images?.full || photo.value?.images?.large || ''
 const pageUrl = `https://madsnorgaard.net/archive/${route.params.slug}`
@@ -109,7 +109,7 @@ useHead({
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: 'Archive', item: '/archive' },
+      { name: 'Photography', item: '/photography' },
       { name: pageTitle },
     ],
   }),

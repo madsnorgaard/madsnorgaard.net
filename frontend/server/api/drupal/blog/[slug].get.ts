@@ -2,6 +2,7 @@
 // Resolves a blog post by slug by scanning path aliases, then fetches full node by UUID
 
 import type { DrupalBlogPost } from '~/types/drupal'
+import { titleSlug } from '~/utils/title-slug'
 
 // Internal SSR host (config.drupalBaseUrl, e.g. http://drupal:80) is used to fetch
 // JSON:API. Asset URLs returned to the browser must use the PUBLIC host instead.
@@ -16,14 +17,14 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Slug is required' })
   }
 
-  // Resolve slug → UUID by scanning path aliases with pagination (Drupal default max is 50)
+  // Resolve slug → UUID by scanning titles (canonical) and path aliases (legacy URLs) with pagination (Drupal default max is 50)
   let match: any = null
   let offset = 0
   const pageSize = 50
 
   while (!match) {
     const scan = await $fetch<any>(
-      `${base}/jsonapi/node/article?filter[status]=1&page[limit]=${pageSize}&page[offset]=${offset}&fields[node--article]=id,path`,
+      `${base}/jsonapi/node/article?filter[status]=1&page[limit]=${pageSize}&page[offset]=${offset}&fields[node--article]=id,title,path`,
       { headers: { Accept: 'application/vnd.api+json' } }
     ).catch(() => null)
 
@@ -31,7 +32,9 @@ export default defineEventHandler(async (event) => {
 
     match = scan.data.find((node: any) => {
       const alias = node.attributes?.path?.alias ?? ''
-      return alias === `/article/${slug}` || alias === `/blog/${slug}`
+      return titleSlug(node.attributes?.title ?? '') === slug
+        || alias === `/article/${slug}`
+        || alias === `/blog/${slug}`
     })
 
     if (scan.data.length < pageSize) break
@@ -71,7 +74,7 @@ function transformNode(node: any, included: any[]): DrupalBlogPost {
     title: node.attributes?.title ?? '',
     teaser: node.attributes?.field_teaser ?? node.attributes?.body?.summary ?? '',
     body: node.attributes?.body?.processed ?? '',
-    slug: node.attributes?.path?.alias?.replace(/^\/(blog|article)\//, '') ?? node.id,
+    slug: titleSlug(node.attributes?.title ?? '') || node.id,
     date: node.attributes?.created ?? '',
     coverImage,
     tags: resolveTags(node.relationships?.field_tags?.data ?? [], included),

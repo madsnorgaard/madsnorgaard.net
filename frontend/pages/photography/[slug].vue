@@ -2,8 +2,8 @@
   <article v-if="project">
     <div class="container container--reading" style="padding-top: 4rem;">
       <!-- Back link -->
-      <NuxtLink to="/archive" class="text-mono text-mono--sm" style="color: var(--color-muted); display: block; margin-bottom: 2rem;">
-        ← All archive
+      <NuxtLink to="/photography" class="text-mono text-mono--sm" style="color: var(--color-muted); display: block; margin-bottom: 2rem;">
+        ← All photography
       </NuxtLink>
 
       <!-- Header (matches writing page style) -->
@@ -22,7 +22,7 @@
             <NuxtLink
               v-for="cat in project.categories"
               :key="cat.slug"
-              :to="`/archive?cat=${cat.slug}`"
+              :to="`/photography?cat=${cat.slug}`"
               class="post-tag-link"
             >#{{ cat.name }}</NuxtLink>
           </div>
@@ -31,7 +31,7 @@
 
       <!-- Funnel into the interactive photo wall -->
       <NuxtLink
-        v-if="route.params.slug === 'cold-turkey-cape-town'"
+        v-if="project.wpSlug === 'cold-turkey-cape-town'"
         to="/photographs/cold-turkey-cape-town"
         class="ctct-cta"
       >
@@ -117,7 +117,7 @@
     </ClientOnly>
 
     <div class="container container--reading" style="padding: 3rem 1rem 4rem;">
-      <NuxtLink to="/archive" class="text-mono text-mono--sm" style="color: var(--color-muted);">
+      <NuxtLink to="/photography" class="text-mono text-mono--sm" style="color: var(--color-muted);">
         ← All archive
       </NuxtLink>
     </div>
@@ -140,6 +140,10 @@ const { data: project } = await useFetch<any>(`/api/wp/projects/${route.params.s
 
 if (!project.value) {
   throw createError({ statusCode: 404, statusMessage: 'Project not found' })
+}
+
+if (project.value.slug && project.value.slug !== route.params.slug) {
+  await navigateTo(`/photography/${project.value.slug}`, { redirectCode: 301, replace: true })
 }
 
 // ─── Content types ──────────────────────────────────────────────
@@ -280,7 +284,7 @@ function openLightbox(index: number) {
 
 // ─── SEO ────────────────────────────────────────────────────────
 
-const _title = project.value?.title || 'Archive'
+const _title = project.value?.title || 'Photography'
 const _desc = project.value?.excerpt || `${_title} - documentary photography collection`
 const _img = project.value?.featuredImage?.src || ''
 
@@ -294,7 +298,7 @@ useHead({
     { property: 'og:title',        content: _title },
     { property: 'og:description',  content: _desc },
     { property: 'og:image',        content: _img },
-    { property: 'og:url',          content: `https://madsnorgaard.net/proj/${route.params.slug}` },
+    { property: 'og:url',          content: `https://madsnorgaard.net/photography/${project.value?.slug ?? route.params.slug}` },
     { property: 'og:type',         content: 'article' },
     { name: 'twitter:card',        content: 'summary_large_image' },
     { name: 'twitter:title',       content: _title },
@@ -313,7 +317,7 @@ const schemaImages = extractContentImages(
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
-      { name: 'Archive', item: '/archive' },
+      { name: 'Photography', item: '/photography' },
       { name: _title },
     ],
   }),

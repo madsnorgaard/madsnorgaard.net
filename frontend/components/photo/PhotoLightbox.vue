@@ -76,7 +76,7 @@
 
 <script setup lang="ts">
 // Shared lightbox overlay: CRT-noise backdrop, mono HUD, keyboard nav, body
-// scroll-lock. Extracted from pages/proj/[slug].vue so both the documentary
+// scroll-lock. Extracted from pages/photography/[slug].vue so both the documentary
 // project galleries and the event-photo wall share one implementation.
 
 export interface LightboxImage {

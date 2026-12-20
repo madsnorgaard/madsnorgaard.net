@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 // The shared PhotoLightbox must be dismissable from every close path: the
 // Escape key, the on-screen "esc" button, and a backdrop click. Regression
-// coverage for the bug where /proj/<slug> bound v-model:active but close()
+// coverage for the bug where /photography/<slug> bound v-model:active but close()
 // only emitted `close`, leaving the overlay stuck open forever.
 
 test.describe.configure({ mode: 'serial' })
@@ -14,14 +14,14 @@ const CT_PAGE = '/photographs/cold-turkey-cape-town'
 let projSlug: string | null = null
 
 async function openProjLightbox(page: Page) {
-  await page.goto(`/proj/${projSlug}`)
+  await page.goto(`/photography/${projSlug}`)
   const tile = page.locator(TILE).first()
   await tile.waitFor({ state: 'visible', timeout: 20000 })
   await tile.click()
   await expect(page.locator('.lightbox')).toBeVisible({ timeout: 10000 })
 }
 
-test.describe('Project page lightbox (/proj/<slug>)', () => {
+test.describe('Project page lightbox (/photography/<slug>)', () => {
   test('a project with images opens the lightbox', async ({ page }) => {
     const res = await page.request.get('/api/wp/projects?per_page=6')
     test.skip(!res.ok(), 'WP projects API unreachable')
@@ -29,7 +29,7 @@ test.describe('Project page lightbox (/proj/<slug>)', () => {
     test.skip(projects.length === 0, 'no projects published')
 
     for (const p of projects) {
-      await page.goto(`/proj/${p.slug}`)
+      await page.goto(`/photography/${p.slug}`)
       const tile = page.locator(TILE).first()
       const hasTile = await tile.waitFor({ state: 'visible', timeout: 15000 })
         .then(() => true, () => false)
