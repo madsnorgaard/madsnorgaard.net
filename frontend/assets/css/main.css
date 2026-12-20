@@ -492,21 +492,35 @@ h3.text-label {
   }
 
   .site-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     height: auto;
-    padding: 0.75rem 1rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .site-nav {
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
+    padding: 0.75rem 1rem 0;
+    gap: 0.5rem 1rem;
   }
 
   .site-header__end {
-    width: 100%;
-    justify-content: space-between;
-    gap: 1rem;
+    display: contents;
+  }
+
+  .site-header__end nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav {
+    flex-wrap: nowrap;
+    gap: 1.25rem;
+    padding-bottom: 0.625rem;
+    white-space: nowrap;
+  }
+
+  .site-header .search-trigger .search-trigger__key {
+    display: none;
   }
 
   .post-card {
