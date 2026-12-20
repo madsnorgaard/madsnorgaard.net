@@ -88,7 +88,7 @@ const route = useRoute()
 const { data: post, error } = await useFetch<DrupalBlogPost>(`/api/drupal/blog/${route.params.slug}`)
 
 if (error.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Post not found' })
+  throw fetchFailure(error.value, 'Post not found')
 }
 
 if (post.value?.slug && post.value.slug !== route.params.slug) {

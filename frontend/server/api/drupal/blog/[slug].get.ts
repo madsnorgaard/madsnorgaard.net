@@ -28,7 +28,8 @@ export default defineEventHandler(async (event) => {
       { headers: { Accept: 'application/vnd.api+json' } }
     ).catch(() => null)
 
-    if (!scan?.data?.length) break
+    if (!scan) throw createError({ statusCode: 502, statusMessage: 'Drupal unavailable' })
+    if (!scan.data?.length) break
 
     match = scan.data.find((node: any) => {
       const alias = node.attributes?.path?.alias ?? ''
@@ -58,7 +59,7 @@ export default defineEventHandler(async (event) => {
   ).catch(() => null)
 
   if (!data?.data) {
-    throw createError({ statusCode: 404, statusMessage: 'Post not found' })
+    throw createError({ statusCode: 502, statusMessage: 'Drupal unavailable' })
   }
 
   return transformNode(data.data, data.included ?? [])
