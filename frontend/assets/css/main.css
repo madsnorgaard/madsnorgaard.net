@@ -515,8 +515,13 @@ h3.text-label {
   .site-nav {
     flex-wrap: nowrap;
     gap: 1.25rem;
-    padding-bottom: 0.625rem;
     white-space: nowrap;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 
   .site-header .search-trigger .search-trigger__key {
@@ -718,7 +723,7 @@ h3.text-label {
   align-items: center;
   gap: 0.45rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #EFE9DE;
@@ -772,7 +777,7 @@ h3.text-label {
   gap: 0.6rem;
 }
 .lab-readouts dt {
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-muted);
@@ -794,7 +799,7 @@ h3.text-label {
   font-family: var(--font-mono);
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
-  color: var(--color-accent);
+  color: #E0485C;
   text-shadow: 0 0 8px rgba(208, 36, 62, 0.7);
   background: #050505;
   border: 1px solid var(--color-border);

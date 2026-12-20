@@ -55,7 +55,7 @@ function tileAttrs(photo: EventPhoto): { src: string; srcset?: string } {
   font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--color-accent);
 }
-.toppicks__sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--color-muted); }
+.toppicks__sub { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-muted); }
 
 .toppicks__rail {
   display: flex; gap: 0.6rem; list-style: none; margin: 0;

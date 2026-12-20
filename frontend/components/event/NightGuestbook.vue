@@ -179,7 +179,7 @@ async function submit() {
 .gb__actions { display: flex; align-items: center; gap: 1rem; }
 .gb__submit {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-accent);
@@ -192,7 +192,7 @@ async function submit() {
 .gb__submit:hover:not(:disabled) { background: var(--color-accent); color: var(--color-bg); }
 .gb__submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.gb__err { font-family: var(--font-mono); font-size: 0.7rem; color: var(--color-accent); }
+.gb__err { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-accent); }
 .gb__thanks {
   font-family: var(--font-mono);
   font-size: 0.85rem;

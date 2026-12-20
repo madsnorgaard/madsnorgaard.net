@@ -53,6 +53,10 @@ onBeforeUnmount(() => clearInterval(timer))
 
 <style scoped>
 .screen {
+  --color-text: #EFE9DE;
+  --color-muted: #AAA398;
+  --color-faint: #8A847A;
+  --color-border: rgba(239, 233, 222, 0.1);
   position: relative;
   margin: 0;
   background: var(--lab-screen, #060606);
@@ -69,7 +73,7 @@ onBeforeUnmount(() => clearInterval(timer))
   background: #111;
   border-bottom: 1px solid var(--color-border);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-muted);

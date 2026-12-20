@@ -62,7 +62,7 @@ async function onClick() {
   padding: 0.2rem 0.6rem;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   color: var(--color-muted);
   transition: color 150ms ease, border-color 150ms ease, background 150ms ease;

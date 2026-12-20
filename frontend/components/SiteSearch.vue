@@ -174,10 +174,10 @@ onBeforeUnmount(() => {
 .search-trigger__key,
 .search__esc {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1;
   padding: 0.25rem 0.375rem;
-  color: var(--color-faint);
+  color: var(--color-muted);
   background: var(--color-raised);
   border: 1px solid var(--color-border);
   border-bottom-width: 2px;

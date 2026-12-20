@@ -133,7 +133,7 @@ async function copy() {
   border-bottom: 1px solid var(--color-border);
   padding: 0.5rem 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
   text-decoration: none;
   cursor: pointer;

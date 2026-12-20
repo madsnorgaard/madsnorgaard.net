@@ -54,7 +54,7 @@ function select(slug: string | null) {
   border: 1px solid var(--color-border);
   color: var(--color-muted);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.03em;
   padding: 0.35rem 0.7rem;
   cursor: pointer;
