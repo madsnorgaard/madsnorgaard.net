@@ -1,35 +1,43 @@
 <template>
-  <article v-if="project">
-    <div class="container container--reading" style="padding-top: 4rem;">
-      <!-- Back link -->
-      <NuxtLink to="/photography" class="text-mono text-mono--sm" style="color: var(--color-muted); display: block; margin-bottom: 2rem;">
-        ← All photography
-      </NuxtLink>
-
-      <!-- Header (matches writing page style) -->
-      <header style="margin-bottom: 3rem; border-bottom: 1px solid var(--color-border); padding-bottom: 2rem;">
-        <h1
-          class="text-display"
-          style="font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 1rem;"
-        >{{ project.title }}</h1>
-
-        <div class="post-header__meta">
-          <time v-if="!photographed && project.date" class="text-mono text-mono--sm" style="color: var(--color-muted);" :datetime="project.date">
-            {{ formatDate(project.date) }}
-          </time>
-          <span v-if="photographed" class="post-header__reading-time">{{ photographed }}<template v-if="project.cameras?.length">, {{ project.cameras[0] }}</template></span>
-          <div v-if="project.categories?.length" style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-            <NuxtLink
-              v-for="cat in project.categories"
-              :key="cat.slug"
-              :to="`/photography?cat=${cat.slug}`"
-              class="post-tag-link"
-            >#{{ cat.name }}</NuxtLink>
+  <article v-if="project" class="essay-page theme-dark">
+    <header class="essay-hero">
+      <div v-if="project.featuredImage?.src" class="essay-hero__image">
+        <WpImage :image="project.featuredImage" sizes="100vw" eager />
+      </div>
+      <div class="essay-hero__text container">
+        <NuxtLink to="/photography" class="essay-hero__back">All photography</NuxtLink>
+        <h1 class="essay-hero__title">{{ project.title }}</h1>
+        <dl class="essay-hero__facts">
+          <div v-if="photographed">
+            <dt>Photographed</dt>
+            <dd>{{ photographed }}</dd>
           </div>
-        </div>
-      </header>
+          <div v-else-if="project.date">
+            <dt>Published</dt>
+            <dd><time :datetime="project.date">{{ formatDate(project.date) }}</time></dd>
+          </div>
+          <div v-if="project.cameras?.length">
+            <dt>{{ project.cameras.length > 1 ? 'Cameras' : 'Camera' }}</dt>
+            <dd>{{ project.cameras.join(', ') }}</dd>
+          </div>
+          <div v-if="schemaImages.length">
+            <dt>Frames</dt>
+            <dd>{{ schemaImages.length }}</dd>
+          </div>
+          <div v-if="project.categories?.length">
+            <dt>Filed under</dt>
+            <dd>
+              <template v-for="(cat, i) in project.categories" :key="cat.slug">
+                <template v-if="i">, </template>
+                <NuxtLink :to="`/photography?cat=${cat.slug}`">{{ cat.name }}</NuxtLink>
+              </template>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </header>
 
-      <!-- Funnel into the interactive photo wall -->
+    <div class="container container--reading">
       <NuxtLink
         v-if="project.wpSlug === 'cold-turkey-cape-town'"
         to="/photographs/cold-turkey-cape-town"
@@ -54,13 +62,13 @@
         <!-- Single inline image (full text-column width) -->
         <figure
           v-else-if="block.type === 'single-image'"
-          class="project-detail__single"
+          class="project-detail__single reveal-develop"
           @click="openLightbox(block.imageIndex)"
         >
           <img
             :src="block.image.src"
             :srcset="block.image.srcset || undefined"
-            :sizes="block.image.srcset ? '(max-width: 719px) 100vw, 640px' : undefined"
+            :sizes="block.image.srcset ? '(max-width: 1024px) 100vw, 1024px' : undefined"
             :alt="block.image.alt"
             loading="lazy"
             decoding="async"
@@ -76,13 +84,13 @@
           <div
             v-for="(img, j) in block.images"
             :key="j"
-            class="composite__item"
+            class="composite__item reveal-develop"
             @click="openLightbox(block.startIndex + j)"
           >
             <img
               :src="img.src"
               :srcset="img.srcset || undefined"
-              :sizes="img.srcset ? '(max-width: 719px) 33vw, 213px' : undefined"
+              :sizes="img.srcset ? '(max-width: 1024px) 50vw, 512px' : undefined"
               :alt="img.alt"
               loading="lazy"
               decoding="async"
@@ -99,7 +107,7 @@
           <div
             v-for="(img, j) in block.images"
             :key="j"
-            class="gallery__item"
+            class="gallery__item reveal-develop"
             @click="openLightbox(block.startIndex + j)"
           >
             <img
@@ -116,11 +124,17 @@
       </template>
     </ClientOnly>
 
-    <div class="container container--reading" style="padding: 3rem 1rem 4rem;">
-      <NuxtLink to="/photography" class="text-mono text-mono--sm" style="color: var(--color-muted);">
-        ← All archive
+    <nav v-if="nextEssay" class="essay-next" aria-label="Next essay">
+      <NuxtLink :to="`/photography/${nextEssay.slug}`" class="essay-next__link">
+        <span class="essay-next__image reveal-develop">
+          <WpImage :image="nextEssay.featuredImage" sizes="100vw" :max-width="2048" />
+        </span>
+        <span class="essay-next__text container">
+          <span class="essay-next__label">Next essay</span>
+          <span class="essay-next__title">{{ nextEssay.title }}</span>
+        </span>
       </NuxtLink>
-    </div>
+    </nav>
 
     <!-- Lightbox overlay (shared component) -->
     <PhotoLightbox
@@ -137,7 +151,10 @@ import { extractContentImages, photoCredit } from '~/utils/photo-credit'
 import { formatDate, readingTime } from '~/composables/useContentMeta'
 
 const route = useRoute()
-const { data: project } = await useFetch<any>(`/api/wp/projects/${route.params.slug}`)
+const [{ data: project }, { data: essays }] = await Promise.all([
+  useFetch<any>(`/api/wp/projects/${route.params.slug}`),
+  useFetch<any>('/api/wp/projects', { query: { per_page: 24 } }),
+])
 
 if (!project.value) {
   throw createError({ statusCode: 404, statusMessage: 'Project not found' })
@@ -293,7 +310,14 @@ function exifLine(exif: PhotoExif | null | undefined): string | undefined {
 const photographed = computed(() => {
   const span = project.value?.years
   if (!span) return ''
-  return span.from === span.to ? `Photographed ${span.from}` : `Photographed ${span.from}-${span.to}`
+  return span.from === span.to ? `${span.from}` : `${span.from}-${span.to}`
+})
+
+const nextEssay = computed(() => {
+  const list = (essays.value?.projects ?? []).filter((e: any) => e.featuredImage?.src)
+  if (list.length < 2) return null
+  const i = list.findIndex((e: any) => e.slug === project.value?.slug)
+  return list[(i + 1) % list.length]
 })
 
 function openLightbox(index: number) {
@@ -354,13 +378,179 @@ useSchemaOrg([
 </script>
 
 <style scoped>
+.essay-page {
+  background: var(--color-bg);
+  color: var(--color-text);
+  padding-bottom: 0;
+}
+
+.essay-hero__image {
+  position: relative;
+  height: clamp(22rem, 78svh, 58rem);
+  overflow: hidden;
+  background: var(--color-raised);
+}
+
+.essay-hero__image :deep(img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 30%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .essay-hero__image :deep(img) {
+    animation: hero-settle 1400ms var(--ease) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .essay-hero__image {
+      animation: hero-recede linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.06);
+    filter: brightness(1.5) contrast(0.75);
+  }
+}
+
+@keyframes hero-recede {
+  to {
+    opacity: 0.35;
+    transform: translateY(12%);
+  }
+}
+
+.essay-hero__text {
+  position: relative;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.essay-hero__back {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  border-bottom: 1px solid var(--color-border);
+  transition: color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.essay-hero__back:hover {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.essay-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+  margin: 0 0 2.5rem;
+}
+
+.essay-hero__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.essay-hero__facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  margin-bottom: 0.25rem;
+}
+
+.essay-hero__facts dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.essay-hero__facts dd a {
+  border-bottom: 1px solid var(--color-border);
+  transition: border-color 150ms var(--ease);
+}
+
+.essay-hero__facts dd a:hover {
+  border-color: var(--color-text);
+}
+
+.essay-next {
+  margin-top: 6rem;
+}
+
+.essay-next__link {
+  position: relative;
+  display: block;
+  color: #EFE9DE;
+}
+
+.essay-next__image {
+  display: block;
+  height: clamp(18rem, 55svh, 36rem);
+  overflow: hidden;
+}
+
+.essay-next__image :deep(img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55);
+  transition: filter 600ms var(--ease), transform 900ms var(--ease);
+}
+
+.essay-next__link:hover .essay-next__image :deep(img),
+.essay-next__link:focus-visible .essay-next__image :deep(img) {
+  filter: brightness(0.75);
+  transform: scale(1.02);
+}
+
+.essay-next__text {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: 3rem;
+}
+
+.essay-next__label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.essay-next__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  max-width: 20ch;
+}
+
 /* ─── Cold Turkey: funnel CTA into the photo wall ───────────── */
 
 .ctct-cta {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-top: 2rem;
+  margin-bottom: 3rem;
   padding: 1.25rem 1.5rem;
   border: 1px solid var(--color-accent);
   background: var(--color-accent-dim);
@@ -450,7 +640,7 @@ useSchemaOrg([
 /* ─── Single inline image (text-column width) ────────────────── */
 
 .project-detail__single {
-  max-width: 42rem;
+  max-width: 64rem;
   margin: 1rem auto 2rem;
   padding: 0 1rem;
   cursor: pointer;
@@ -471,7 +661,7 @@ useSchemaOrg([
 /* ─── Composite (2-3 images, flex row at text width) ─────────── */
 
 .project-detail__composite {
-  max-width: 42rem;
+  max-width: 64rem;
   margin: 1rem auto 2rem;
   padding: 0 1rem;
   display: flex;
@@ -505,10 +695,10 @@ useSchemaOrg([
 .project-detail__gallery {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-  padding: 0;
+  gap: 4px;
+  padding: 0 4px;
   width: 100%;
-  margin-top: 2rem;
+  margin: 3rem 0;
 }
 
 @media (max-width: 768px) {
