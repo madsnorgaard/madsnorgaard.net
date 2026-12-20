@@ -2,22 +2,22 @@
   <div class="home">
     <section class="home-hero">
       <div class="home-hero__text">
-        <h1 class="home-hero__name">Mads<br>Nørgaard</h1>
-        <p class="home-hero__role">Developer and documentary photographer</p>
-        <p class="home-hero__intro">{{ about?.intro ?? 'Self-taught senior developer and DevOps engineer. 15 years building on Drupal, PHP, Docker, and Linux. Currently at Eksponent. Also volunteering for South African History Online since 2018. Documentary photographer.' }}</p>
-        <p class="home-hero__actions">
+        <h1 class="home-hero__name enter" style="--i: 0">Mads<br>Nørgaard</h1>
+        <p class="home-hero__role enter" style="--i: 1">Developer and documentary photographer</p>
+        <p class="home-hero__intro enter" style="--i: 2">{{ about?.intro ?? 'Self-taught senior developer and DevOps engineer. 15 years building on Drupal, PHP, Docker, and Linux. Currently at Eksponent. Also volunteering for South African History Online since 2018. Documentary photographer.' }}</p>
+        <p class="home-hero__actions enter" style="--i: 3">
           <NuxtLink to="/cv" class="home-hero__action home-hero__action--primary">Read the CV</NuxtLink>
           <NuxtLink to="/photography" class="home-hero__action">See the photographs</NuxtLink>
         </p>
       </div>
 
       <div v-if="stories?.length" class="home-hero__darkroom theme-dark">
-        <OnePictureStory :stories="stories" class="home-hero__print" />
+        <OnePictureStory :stories="stories" class="home-hero__print enter" style="--i: 2" />
       </div>
     </section>
 
     <section v-if="essaysWithImages.length" class="home-essays container">
-      <header class="home-head">
+      <header class="home-head reveal">
         <h2 class="home-head__title">Photography</h2>
         <p class="home-head__lede">
           Documentary work from South Africa, Denmark and beyond<template v-if="essays?.total">, {{ essays.total }} essays</template>
@@ -33,15 +33,15 @@
           class="essay"
           :class="`essay--${i}`"
         >
-          <div class="essay__image">
+          <div class="essay__image reveal-develop">
             <WpImage
               :image="essay.featuredImage"
               :max-width="i === 0 ? undefined : 1024"
               :sizes="i === 0 ? '(max-width: 760px) 100vw, 60vw' : '(max-width: 760px) 100vw, 30vw'"
             />
           </div>
-          <p class="essay__meta">{{ essay.categories?.[0]?.name ?? 'Photo essay' }}<template v-if="essay.featuredImage?.exif?.year">, {{ essay.featuredImage.exif.year }}</template></p>
-          <h3 class="essay__title">{{ essay.title }}</h3>
+          <p class="essay__meta reveal">{{ essay.categories?.[0]?.name ?? 'Photo essay' }}<template v-if="essay.featuredImage?.exif?.year">, {{ essay.featuredImage.exif.year }}</template></p>
+          <h3 class="essay__title reveal">{{ essay.title }}</h3>
         </NuxtLink>
       </div>
     </section>
@@ -52,7 +52,7 @@
       </aside>
 
       <div class="home-split__writing">
-        <header class="home-head">
+        <header class="home-head reveal">
           <h2 class="home-head__title">Writing</h2>
           <NuxtLink to="/writing" class="home-head__more">All writing</NuxtLink>
         </header>
@@ -61,7 +61,7 @@
           <li
             v-for="(post, i) in posts.posts.slice(0, 4)"
             :key="post.id"
-            class="writing-item"
+            class="writing-item reveal"
             :class="{ 'writing-item--lead': i === 0 }"
           >
             <NuxtLink
@@ -77,7 +77,7 @@
                 alt=""
                 width="1200"
                 height="630"
-                sizes="100vw md:760px"
+                sizes="xs:100vw md:760px"
                 format="webp"
                 fit="cover"
                 loading="lazy"
@@ -95,32 +95,85 @@
     </section>
 
     <section class="home-work container">
-      <header class="home-head">
+      <header class="home-head reveal">
         <h2 class="home-head__title">Selected work</h2>
         <NuxtLink to="/projects" class="home-head__more">All projects</NuxtLink>
       </header>
 
-      <ul v-if="projects?.length" class="work-list">
-        <li v-for="project in projects" :key="project.id" class="work-row">
-          <p class="work-row__meta">{{ categoryLabel(project.category) }}</p>
-          <div class="work-row__body">
-            <h3 class="work-row__title">
-              <a v-if="project.liveUrl" :href="project.liveUrl" target="_blank" rel="noopener noreferrer">{{ project.title }}</a>
-              <template v-else>{{ project.title }}</template>
-            </h3>
-            <p class="work-row__tagline">{{ project.tagline }}</p>
+      <div v-if="projects?.length" class="work">
+        <ol class="work-list">
+          <li
+            v-for="(project, i) in projects"
+            :key="project.id"
+            class="work-row reveal"
+            :class="{ 'is-active': i === activeProject }"
+          >
+            <component
+              :is="project.liveUrl ? 'a' : NuxtLink"
+              v-bind="project.liveUrl ? { href: project.liveUrl, target: '_blank', rel: 'noopener noreferrer' } : { to: '/projects' }"
+              class="work-row__link"
+              @mouseenter="activate(i)"
+              @focus="activate(i)"
+            >
+              <span class="work-row__index">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span class="work-row__body">
+                <span class="work-row__meta">{{ categoryLabel(project.category) }}<template v-if="project.liveUrl"> · {{ hostOf(project.liveUrl) }}</template></span>
+                <span class="work-row__title">{{ project.title }}</span>
+                <span class="work-row__tagline">{{ project.tagline }}</span>
+                <span v-if="project.technologies?.length" class="work-row__tech">
+                  {{ project.technologies.slice(0, 4).map((t: any) => t.name).join(', ') }}
+                </span>
+              </span>
+              <span v-if="project.coverImage" class="work-row__thumb" aria-hidden="true">
+                <NuxtImg
+                  :src="project.coverImage.url"
+                  alt=""
+                  width="720"
+                  sizes="xs:100vw sm:720px"
+                  format="webp"
+                  loading="lazy"
+                />
+              </span>
+            </component>
+          </li>
+        </ol>
+
+        <div class="work-stage reveal" aria-hidden="true">
+          <div class="work-stage__frame">
+            <div class="work-stage__bar">
+              <span class="work-stage__dots"><i /><i /><i /></span>
+              <Transition name="host" mode="out-in">
+                <span :key="activeProject" class="work-stage__host">{{ hostOf(projects[activeProject]?.liveUrl) || projects[activeProject]?.title }}</span>
+              </Transition>
+            </div>
+            <div class="work-stage__screen">
+              <template v-for="(project, i) in projects" :key="project.id">
+                <NuxtImg
+                  v-if="project.coverImage"
+                  :src="project.coverImage.url"
+                  alt=""
+                  width="1200"
+                  sizes="xs:100vw lg:720px"
+                  format="webp"
+                  :loading="i === 0 ? 'eager' : 'lazy'"
+                  class="work-stage__shot"
+                  :class="{ 'is-active': i === activeProject }"
+                />
+              </template>
+            </div>
           </div>
-          <p v-if="project.technologies?.length" class="work-row__tech">
-            {{ project.technologies.slice(0, 4).map((t: any) => t.name).join(', ') }}
+          <p class="work-stage__caption">
+            <span class="work-stage__count">{{ String(activeProject + 1).padStart(2, '0') }} / {{ String(projects.length).padStart(2, '0') }}</span>
+            {{ projects[activeProject]?.title }}
           </p>
-        </li>
-      </ul>
+        </div>
+      </div>
       <p v-else class="home-empty">No projects yet</p>
     </section>
 
     <section class="home-shell theme-dark">
       <div class="container">
-        <header class="home-head">
+        <header class="home-head reveal">
           <h2 class="home-head__title">Shell</h2>
           <p class="home-head__lede">The CV and projects as a shell, with a few hidden commands</p>
         </header>
@@ -155,6 +208,14 @@ const CATEGORY_LABELS: Record<string, string> = {
   personal: 'Personal',
 }
 const categoryLabel = (category?: string) => (category && CATEGORY_LABELS[category]) || 'Project'
+
+const NuxtLink = resolveComponent('NuxtLink')
+const activeProject = ref(0)
+const activate = (i: number) => { activeProject.value = i }
+const hostOf = (url?: string) => {
+  if (!url) return ''
+  try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' }
+}
 
 function formatDate(dateString: string) {
   if (!dateString) return ''
@@ -543,6 +604,13 @@ useHead({
   border-top: 1px solid var(--color-border);
 }
 
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 4rem;
+  align-items: start;
+}
+
 .work-list {
   list-style: none;
   margin: 0;
@@ -551,17 +619,45 @@ useHead({
 }
 
 .work-row {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 18rem);
-  gap: 1.5rem;
-  align-items: baseline;
-  padding: 1.5rem 0;
   border-top: 1px solid var(--color-border);
+  transition: opacity 300ms var(--ease);
+}
+
+.work-list:hover .work-row:not(.is-active),
+.work-list:focus-within .work-row:not(.is-active) {
+  opacity: 0.45;
+}
+
+.work-row__link {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.5rem 0;
+  color: inherit;
+}
+
+.work-row__link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.work-row__index {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 2.4;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
 .work-row__meta,
 .work-row__tech {
-  margin: 0;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1.6;
@@ -574,21 +670,122 @@ useHead({
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.01em;
-  margin: 0 0 0.25rem;
+  transition: color 200ms var(--ease), transform 300ms var(--ease);
 }
 
-.work-row__title a {
-  transition: color 150ms var(--ease);
-}
-
-.work-row__title a:hover {
+.work-row.is-active .work-row__title {
   color: var(--color-accent);
+  transform: translateX(4px);
 }
 
 .work-row__tagline {
-  margin: 0;
   color: var(--color-muted);
   font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.work-row__tech {
+  margin-top: 0.25rem;
+}
+
+.work-row__thumb {
+  display: none;
+}
+
+.work-stage {
+  position: sticky;
+  top: 6rem;
+}
+
+.work-stage__frame {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 2px rgba(31, 27, 22, 0.06), 0 24px 48px -12px rgba(31, 27, 22, 0.18);
+}
+
+.work-stage__bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 36px;
+  padding: 0 0.875rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-raised);
+}
+
+.work-stage__dots {
+  display: flex;
+  gap: 6px;
+}
+
+.work-stage__dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(31, 27, 22, 0.14);
+}
+
+.work-stage__host {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.host-enter-active,
+.host-leave-active {
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+}
+
+.host-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.host-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.work-stage__screen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--color-raised);
+  overflow: hidden;
+}
+
+.work-stage__shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0;
+  transform: scale(1.04) translateY(12px);
+  transition: opacity 450ms var(--ease), transform 700ms var(--ease);
+}
+
+.work-stage__shot.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.work-stage__caption {
+  display: flex;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.work-stage__count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Shell */
@@ -637,9 +834,40 @@ useHead({
     order: 2;
   }
 
-  .work-row {
+  .work {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.25rem;
+  }
+
+  .work-stage {
+    display: none;
+  }
+
+  .work-list:hover .work-row:not(.is-active),
+  .work-list:focus-within .work-row:not(.is-active) {
+    opacity: 1;
+  }
+
+  .work-row.is-active .work-row__title {
+    transform: none;
+  }
+
+  .work-row__thumb {
+    display: block;
+    grid-column: 2;
+    margin-top: 0.75rem;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    background: var(--color-raised);
+  }
+
+  .work-row__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
   }
 }
 

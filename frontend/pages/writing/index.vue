@@ -36,7 +36,7 @@
       <li
         v-for="post in posts.posts"
         :key="post.id"
-        class="writing-row"
+        class="writing-row reveal"
         :class="{ 'writing-row--cover': post.coverImage }"
       >
         <p class="writing-row__meta">

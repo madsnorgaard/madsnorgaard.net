@@ -837,3 +837,57 @@ h3.text-label {
   outline: 1px solid var(--color-accent);
   outline-offset: 4px;
 }
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes reveal-develop {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes reveal-settle {
+  from {
+    transform: scale(1.12);
+    filter: brightness(1.6) contrast(0.7);
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter-rise 700ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .reveal-develop {
+      animation: reveal-develop linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+
+    .reveal-develop img {
+      animation: reveal-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}

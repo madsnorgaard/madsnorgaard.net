@@ -29,7 +29,7 @@
         :to="`/photography/${project.slug}`"
         class="collection-grid__item"
       >
-        <div class="collection-grid__image-wrap">
+        <div class="collection-grid__image-wrap reveal-develop">
           <WpImage
             v-if="project.featuredImage?.src"
             :image="project.featuredImage"

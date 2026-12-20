@@ -1,12 +1,12 @@
 <template>
-  <article class="project-card">
+  <article class="project-card reveal">
     <div class="project-card__image">
       <NuxtPicture
         v-if="project.coverImage"
         :src="project.coverImage.url"
         :alt="project.coverImage.alt || project.title"
         format="avif,webp"
-        sizes="100vw sm:50vw lg:400px"
+        sizes="xs:100vw sm:50vw lg:400px"
         loading="lazy"
       />
       <span v-else class="project-card__initials" aria-hidden="true">{{ initials }}</span>
