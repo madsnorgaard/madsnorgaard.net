@@ -460,8 +460,8 @@ useSchemaOrg([
 
 .essay-hero__facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 1.25rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1.25rem 1.5rem;
   margin: 0;
   padding-top: 1.5rem;
   border-top: 1px solid var(--color-border);
