@@ -10,11 +10,21 @@
     </p>
 
     <ul class="lab-list">
-      <li v-for="e in experiments" :key="e.to">
+      <li v-for="e in experiments" :key="e.to" class="reveal">
         <NuxtLink :to="e.to" class="lab-list__item">
           <span class="lab-list__page">P1{{ e.n }}</span>
           <span class="lab-list__title">{{ e.title }}</span>
           <span class="lab-list__desc">{{ e.desc }}</span>
+          <span class="lab-list__screen" aria-hidden="true">
+            <NuxtImg
+              :src="`${siteUrl}/og${e.to}.png`"
+              alt=""
+              width="480"
+              height="252"
+              format="webp"
+              loading="lazy"
+            />
+          </span>
         </NuxtLink>
       </li>
     </ul>
@@ -48,7 +58,8 @@ useSeoMeta({
 }
 .lab-list__item {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
+  grid-template-columns: 3.5rem minmax(0, 1fr) 15rem;
+  grid-template-rows: auto 1fr;
   gap: 0.25rem 1rem;
   padding: 1.75rem 0;
   border-bottom: 1px solid var(--color-border);
@@ -75,7 +86,41 @@ useSeoMeta({
   color: var(--color-accent);
 }
 .lab-list__desc {
+  align-self: start;
   color: var(--color-muted);
   max-width: 600px;
+}
+.lab-list__screen {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: #060606;
+}
+.lab-list__screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+  transition: opacity 200ms var(--ease), transform 500ms var(--ease);
+}
+.lab-list__item:hover .lab-list__screen img,
+.lab-list__item:focus-visible .lab-list__screen img {
+  opacity: 1;
+  transform: scale(1.04);
+}
+@media (max-width: 640px) {
+  .lab-list__item {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+  .lab-list__screen {
+    grid-column: 2;
+    grid-row: auto;
+    margin-top: 0.75rem;
+  }
 }
 </style>

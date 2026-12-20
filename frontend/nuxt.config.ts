@@ -90,7 +90,7 @@ export default defineNuxtConfig({
   },
 
   image: {
-    domains: ['photo.madsnorgaard.net', 'drupal.madsnorgaard.net'],
+    domains: ['photo.madsnorgaard.net', 'drupal.madsnorgaard.net', 'madsnorgaard.net'],
     quality: 80,
     format: ['avif', 'webp', 'jpg'],
   },

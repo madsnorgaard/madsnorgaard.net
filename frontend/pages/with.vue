@@ -1,21 +1,20 @@
 <template>
   <div class="container" style="padding-top: 4rem; padding-bottom: 4rem;">
-    <h1 class="text-display text-display--section" style="margin-bottom: 3rem;">
-      What I work with
-    </h1>
+    <h1 class="stack-title enter">What I work with</h1>
+    <p class="stack-lede enter" style="--i: 1">The tools behind the projects, from what I reach for every day to what I keep around for the odd job</p>
 
     <div
       v-for="group in stack"
       :key="group.label"
-      style="margin-bottom: 3rem; border-bottom: 1px solid var(--color-border); padding-bottom: 2.5rem;"
+      class="stack-group"
     >
-      <h2 class="text-label" style="margin-bottom: 1.25rem;">{{ group.label }}</h2>
+      <h2 class="stack-group__label reveal">{{ group.label }}</h2>
 
       <dl style="display: flex; flex-direction: column; gap: 0.75rem;">
         <div
           v-for="item in group.items"
           :key="item.name"
-          style="display: grid; grid-template-columns: 180px 1fr; gap: 1.5rem; align-items: baseline;"
+          class="stack-item reveal"
         >
           <dt style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--color-text);">
             {{ item.name }}
@@ -81,3 +80,63 @@ const stack = [
 
 useHead({ title: 'Stack' })
 </script>
+
+<style scoped>
+.stack-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.25rem;
+}
+
+.stack-lede {
+  max-width: 36rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+  margin: 0 0 4rem;
+}
+
+.stack-group {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 2rem;
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.stack-group__label {
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.stack-item {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 1.5rem;
+  align-items: baseline;
+}
+
+@media (max-width: 768px) {
+  .stack-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stack-group__label {
+    position: static;
+  }
+
+  .stack-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+}
+</style>

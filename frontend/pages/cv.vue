@@ -1,10 +1,11 @@
 <template>
   <div>
     <div class="container" style="padding-top: 4rem;">
-      <h1 class="text-display text-display--section" style="margin-bottom: 0.5rem;">
-        Curriculum Vitae
-      </h1>
-      <p class="text-mono" style="color: var(--color-muted); margin-bottom: 3rem;">
+      <h1 class="cv-title enter">Curriculum Vitae</h1>
+      <p v-if="careerYears" class="cv-summary enter" style="--i: 1">
+        {{ careerYears }} years of building and running websites, {{ work?.length }} roles, from agencies to a 15-year civic archive
+      </p>
+      <p class="text-mono enter" style="--i: 2; color: var(--color-muted); margin-bottom: 4rem;">
         Mads Nørgaard · Skanderborg, Denmark · <a href="mailto:mads@madsnorgaard.net">mads@madsnorgaard.net</a>
       </p>
 
@@ -14,11 +15,12 @@
           Experience
         </h2>
 
-        <div v-if="work?.length">
+        <div v-if="work?.length" class="cv-timeline">
           <article
             v-for="entry in work"
             :key="entry.id"
-            class="work-entry"
+            class="work-entry reveal"
+            :class="{ 'work-entry--current': entry.isCurrent }"
           >
             <div class="work-entry__meta">
               <div class="work-entry__dates">
@@ -80,6 +82,11 @@ import type { DrupalWorkEntry } from '~/types/drupal'
 
 const { data: work } = await useFetch<DrupalWorkEntry[]>('/api/drupal/work').catch(() => ({ data: ref([]) }))
 
+const careerYears = computed(() => {
+  const starts = (work.value ?? []).map(w => new Date(w.startDate).getFullYear()).filter(Number.isFinite)
+  return starts.length ? new Date().getFullYear() - Math.min(...starts) : 0
+})
+
 function formatYear(dateString?: string) {
   if (!dateString) return ''
   return new Date(dateString).getFullYear()
@@ -91,3 +98,123 @@ useHead({
   title: 'CV',
 })
 </script>
+
+<style scoped>
+.cv-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.25rem;
+}
+
+.cv-summary {
+  max-width: 36rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  line-height: 1.35;
+  margin: 0 0 1.25rem;
+}
+
+.cv-timeline {
+  position: relative;
+  view-timeline: --cv;
+}
+
+.cv-timeline::before,
+.cv-timeline::after {
+  content: '';
+  position: absolute;
+  top: 3rem;
+  bottom: 3rem;
+  left: 168px;
+  width: 1px;
+  background: var(--color-border);
+}
+
+.cv-timeline::after {
+  background: var(--color-accent);
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .cv-timeline::after {
+      display: block;
+      animation: cv-line linear both;
+      animation-timeline: --cv;
+      animation-range: entry 40% exit 60%;
+    }
+  }
+}
+
+@keyframes cv-line {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.cv-timeline .work-entry {
+  position: relative;
+  grid-template-columns: 168px 1fr;
+  gap: 2.5rem;
+}
+
+.cv-timeline .work-entry::before {
+  content: '';
+  position: absolute;
+  top: 3rem;
+  left: 164px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-faint);
+  z-index: 1;
+}
+
+.cv-timeline .work-entry--current::before {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.cv-timeline :deep(.work-entry__meta) {
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+}
+
+.cv-timeline :deep(.work-entry__dates) {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  color: var(--color-text);
+}
+
+@media (max-width: 768px) {
+  .cv-timeline::before,
+  .cv-timeline::after,
+  .cv-timeline .work-entry::before {
+    display: none;
+  }
+
+  .cv-timeline .work-entry {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .cv-timeline :deep(.work-entry__meta) {
+    position: static;
+  }
+}
+
+@media print {
+  .cv-timeline::before,
+  .cv-timeline::after,
+  .cv-timeline .work-entry::before {
+    display: none;
+  }
+}
+</style>
