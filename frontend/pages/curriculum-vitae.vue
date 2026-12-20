@@ -56,7 +56,7 @@
       </section>
 
       <!-- ─── What I work with ──────────────────────────────────────── -->
-      <section style="margin-bottom: 4rem;">
+      <section class="cv-screen-only" style="margin-bottom: 4rem;">
         <h2 class="text-display" style="font-size: 1.5rem; margin-bottom: 0; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
           What I work with
         </h2>
@@ -70,7 +70,7 @@
       </section>
 
       <!-- ─── Print note ─────────────────────────────────────────────── -->
-      <p class="text-mono" style="color: var(--color-muted); font-size: 0.75rem; print-only: hidden;">
+      <p class="text-mono cv-screen-only" style="color: var(--color-muted); font-size: 0.75rem;">
         This page prints cleanly. <button @click="window.print()" style="background:none;border:none;color:var(--color-accent);font-family:var(--font-mono);font-size:0.75rem;cursor:pointer;padding:0;">Print PDF →</button>
       </p>
     </div>
@@ -95,7 +95,10 @@ function formatYear(dateString?: string) {
 const window = process.client ? globalThis.window : null
 
 useHead({
-  title: 'CV',
+  title: 'Curriculum Vitae',
+  meta: [
+    { name: 'description', content: 'Curriculum vitae of Mads Nørgaard, senior Drupal developer and DevOps engineer in Skanderborg, Denmark: roles, employers and the technologies behind them.' },
+  ],
 })
 </script>
 
@@ -211,6 +214,10 @@ useHead({
 }
 
 @media print {
+  .cv-screen-only {
+    display: none;
+  }
+
   .cv-timeline::before,
   .cv-timeline::after,
   .cv-timeline .work-entry::before {

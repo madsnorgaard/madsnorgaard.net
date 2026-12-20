@@ -909,3 +909,25 @@ h3.text-label {
     }
   }
 }
+
+@media print {
+  .enter,
+  .reveal,
+  .reveal-develop,
+  .reveal-develop img,
+  .post-body img,
+  .post-body pre,
+  .post-body blockquote {
+    animation: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+.post-body a,
+.project-detail__prose a,
+.post-page__content a {
+  overflow-wrap: anywhere;
+}

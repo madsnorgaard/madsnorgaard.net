@@ -151,13 +151,13 @@ import { extractContentImages, photoCredit } from '~/utils/photo-credit'
 import { formatDate, readingTime } from '~/composables/useContentMeta'
 
 const route = useRoute()
-const [{ data: project }, { data: essays }] = await Promise.all([
+const [{ data: project, error: projectError }, { data: essays }] = await Promise.all([
   useFetch<any>(`/api/wp/projects/${route.params.slug}`),
   useFetch<any>('/api/wp/projects', { query: { per_page: 24 } }),
 ])
 
 if (!project.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Project not found' })
+  throw fetchFailure(projectError.value, 'Project not found')
 }
 
 if (project.value.slug && project.value.slug !== route.params.slug) {
@@ -587,7 +587,7 @@ useSchemaOrg([
 .project-detail__prose {
   max-width: 42rem;
   margin: 0 auto;
-  padding: 0 1rem 1.5rem;
+  padding: 0 1.5rem 1.5rem;
   font-size: 1.0625rem;
   line-height: 1.75;
   color: var(--color-muted);
