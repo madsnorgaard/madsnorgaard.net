@@ -30,7 +30,10 @@ export default defineEventHandler(async (event) => {
   // not by taxonomy name/slug - resolve the slug to its term ID first.
   if (query.project_cat && typeof query.project_cat === 'string' && isValidSlug(query.project_cat)) {
     const termId = await resolveProjectCat(base, query.project_cat)
-    if (!termId) {
+    if (termId === undefined) {
+      throw createError({ statusCode: 502, statusMessage: 'Photo archive unavailable' })
+    }
+    if (termId === null) {
       return { projects: [], total: 0, totalPages: 0, page, perPage }
     }
     params.set('project-categories', String(termId))
@@ -38,8 +41,11 @@ export default defineEventHandler(async (event) => {
 
   const url = `${base}/wp-json/wp/v2/project?${params.toString()}`
   const { data: posts, total, totalPages } = await wpFetchWithHeaders<any[]>(url)
+  if (!Array.isArray(posts)) {
+    throw createError({ statusCode: 502, statusMessage: 'Photo archive unavailable' })
+  }
 
-  const projects = (Array.isArray(posts) ? posts : []).map(toProject)
+  const projects = posts.map(toProject)
 
   return { projects, total, totalPages, page, perPage }
 })
@@ -48,13 +54,15 @@ export default defineEventHandler(async (event) => {
 // on every filtered request.
 const catIdCache = new Map<string, number>()
 
-async function resolveProjectCat(base: string, slug: string): Promise<number | null> {
+/** The term ID, null for a slug WP does not know, undefined when WP failed. */
+async function resolveProjectCat(base: string, slug: string): Promise<number | null | undefined> {
   const cached = catIdCache.get(slug)
   if (cached) return cached
   const terms = await wpFetch<any[]>(
     `${base}/wp-json/wp/v2/project-categories?slug=${encodeURIComponent(slug)}&_fields=id`
   )
-  const id = Array.isArray(terms) && terms[0]?.id ? Number(terms[0].id) : null
+  if (!Array.isArray(terms)) return undefined
+  const id = terms[0]?.id ? Number(terms[0].id) : null
   if (id) catIdCache.set(slug, id)
   return id
 }

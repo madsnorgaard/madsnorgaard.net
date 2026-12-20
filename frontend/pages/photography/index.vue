@@ -42,8 +42,14 @@
         <h2 class="collection-grid__title">{{ project.title }}</h2>
       </NuxtLink>
     </div>
-    <p v-else class="text-mono" style="color: var(--color-muted); padding: 3rem 0;">
-      No photo essays yet.
+    <div v-else-if="error" class="photo-index__notice" role="status">
+      <p>The photo archive did not answer just now.</p>
+      <button type="button" class="photo-index__retry" :disabled="status === 'pending'" @click="refresh()">
+        {{ status === 'pending' ? 'Loading' : 'Try again' }}
+      </button>
+    </div>
+    <p v-else class="photo-index__notice">
+      {{ currentCat ? 'No essays in this category yet' : 'No photo essays yet' }}
     </p>
 
     <!-- Pagination -->
@@ -71,7 +77,7 @@ const route = useRoute()
 const currentPage = computed(() => Number(route.query.page) || 1)
 const currentCat = computed(() => route.query.cat as string | undefined)
 
-const { data } = await useFetch<any>('/api/wp/projects', {
+const { data, error, refresh, status } = await useFetch<any>('/api/wp/projects', {
   query: computed(() => ({
     page: currentPage.value,
     per_page: 24,
@@ -153,6 +159,36 @@ useHead({
 
 .collection-grid__item:hover .collection-grid__image {
   transform: scale(1.015);
+}
+
+.photo-index__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 0;
+  color: var(--color-muted);
+}
+
+.photo-index__notice p {
+  margin: 0;
+}
+
+.photo-index__retry {
+  height: 36px;
+  padding: 0 0.875rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease);
+}
+
+.photo-index__retry:hover:not(:disabled) {
+  border-color: var(--color-text);
 }
 
 .collection-grid__cat {
