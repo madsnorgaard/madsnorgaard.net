@@ -252,7 +252,7 @@ useHead({
 <style scoped>
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: minmax(calc(max(1.5rem, (100vw - 1200px) / 2 + 1.5rem) + 32rem), 5fr) minmax(0, 6fr);
   min-height: calc(100svh - 60px);
   border-bottom: 1px solid var(--color-border);
 }
@@ -339,7 +339,7 @@ useHead({
 
 .home-hero__print {
   width: 100%;
-  max-width: 760px;
+  max-width: 960px;
 }
 
 .home-hero__print :deep(.ops__frame) {
