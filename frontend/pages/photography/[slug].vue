@@ -70,6 +70,8 @@
             :srcset="block.image.srcset || undefined"
             :sizes="block.image.srcset ? '(max-width: 1024px) 100vw, 1024px' : undefined"
             :alt="block.image.alt"
+            :width="block.image.width || undefined"
+            :height="block.image.height || undefined"
             loading="lazy"
             decoding="async"
             class="project-detail__single-img"
@@ -92,6 +94,8 @@
               :srcset="img.srcset || undefined"
               :sizes="img.srcset ? '(max-width: 1024px) 50vw, 512px' : undefined"
               :alt="img.alt"
+              :width="img.width || undefined"
+              :height="img.height || undefined"
               loading="lazy"
               decoding="async"
               class="composite__image"
@@ -115,6 +119,8 @@
               :srcset="img.srcset || undefined"
               :sizes="img.srcset ? '(max-width: 480px) 100vw, (max-width: 768px) 50vw, 33vw' : undefined"
               :alt="img.alt"
+              :width="img.width || undefined"
+              :height="img.height || undefined"
               loading="lazy"
               decoding="async"
               class="gallery__image"
@@ -176,6 +182,8 @@ interface GalleryImage {
   alt: string
   width: string
   height: string
+  /** Size of the original file, when the gallery link states it. */
+  fullSize: string
   mediaId: number | null
 }
 
@@ -214,7 +222,7 @@ const parsed = computed<{ blocks: ContentBlock[]; allImages: GalleryImage[] }>((
       const linkHref = link?.getAttribute('href') || ''
       const isImageUrl = /\.(jpe?g|png|gif|webp)(\?.*)?$/i.test(linkHref)
       const size = link?.getAttribute('data-size') || ''
-      const [w, h] = size ? size.split('x') : ['', '']
+      const [w, h] = size ? size.split('x') : [img.getAttribute('width') || '', img.getAttribute('height') || '']
       imgs.push({
         src: imgSrc,
         srcset: img.getAttribute('srcset') || '',
@@ -222,6 +230,7 @@ const parsed = computed<{ blocks: ContentBlock[]; allImages: GalleryImage[] }>((
         alt: img.getAttribute('alt') || '',
         width: w || '',
         height: h || '',
+        fullSize: size,
         mediaId: Number(img.className.match(/wp-image-(\d+)/)?.[1]) || null,
       })
     })
@@ -292,8 +301,8 @@ const lightboxImages = computed(() =>
     src: img.full,
     srcset: img.srcset || undefined,
     alt: img.alt,
-    width: img.width,
-    height: img.height,
+    width: img.fullSize ? img.width : '',
+    height: img.fullSize ? img.height : '',
     meta: exifLine(img.mediaId ? project.value?.exif?.[img.mediaId] : null),
   }))
 )
