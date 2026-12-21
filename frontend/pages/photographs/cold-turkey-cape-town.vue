@@ -494,7 +494,7 @@ const ogTitle = computed(() => {
 
 const ogDescription = computed(() => {
   const og: any = ogPhoto.value
-  if (og?.setName) return `A photograph from ${og.setName} — Cold Turkey Cape Town. Were you there?`
+  if (og?.setName) return `A photograph from ${og.setName}, Cold Turkey Cape Town. Were you there?`
   return 'Thousands of photographs from Cold Turkey Cape Town. Find the night you were there, and relive it.'
 })
 
@@ -510,6 +510,24 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
   twitterImage: () => ogImage.value,
 })
+
+function photoSchema() {
+  const og: any = ogPhoto.value
+  const url = og?.images?.full
+  if (!og?.id || !url) return []
+  const taken = isoDateOrUndefined(og.captureDate)
+  return [defineImage({
+    url,
+    name: ogTitle.value,
+    caption: ogDescription.value,
+    ...(og.images.width ? { width: og.images.width, height: og.images.height } : {}),
+    ...(taken ? { dateCreated: taken } : {}),
+    contentLocation: { '@type': 'Place', name: 'Cape Town, South Africa' },
+    ...photoCredit(),
+  })]
+}
+
+useSchemaOrg(photoSchema())
 </script>
 
 <style scoped>
