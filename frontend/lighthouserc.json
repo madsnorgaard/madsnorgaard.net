@@ -1,0 +1,45 @@
+{
+  "ci": {
+    "collect": {
+      "url": [
+        "https://madsnorgaard.net/",
+        "https://madsnorgaard.net/writing",
+        "https://madsnorgaard.net/photography/100-homes-project-beacon-valley",
+        "https://madsnorgaard.net/one-picture-stories/cosatu-march-in-cape-town",
+        "https://madsnorgaard.net/photographs/cold-turkey-cape-town"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "desktop"
+      }
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": "^(?!.*cold-turkey).*$",
+          "assertions": {
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500, "aggregationMethod": "median-run" }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1, "aggregationMethod": "median-run" }],
+            "total-blocking-time": ["warn", { "maxNumericValue": 200, "aggregationMethod": "median-run" }],
+            "categories:accessibility": ["warn", { "minScore": 0.95, "aggregationMethod": "median-run" }],
+            "categories:seo": ["warn", { "minScore": 0.95, "aggregationMethod": "median-run" }]
+          }
+        },
+        {
+          "matchingUrlPattern": "cold-turkey",
+          "assertions": {
+            "largest-contentful-paint": ["error", { "maxNumericValue": 5000, "aggregationMethod": "median-run" }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1, "aggregationMethod": "median-run" }],
+            "total-blocking-time": ["warn", { "maxNumericValue": 200, "aggregationMethod": "median-run" }],
+            "categories:accessibility": ["warn", { "minScore": 0.95, "aggregationMethod": "median-run" }],
+            "categories:seo": ["warn", { "minScore": 0.95, "aggregationMethod": "median-run" }]
+          }
+        }
+      ]
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci/reports"
+    }
+  }
+}
