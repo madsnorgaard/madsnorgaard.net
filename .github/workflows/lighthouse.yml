@@ -1,0 +1,35 @@
+name: Lighthouse budget
+
+# Scores the live site, not a PR build: the photo archive rate-limits unknown
+# IPs, so a CI-hosted build would measure "try again" notices instead of pages.
+# Runs nightly and on demand; a failed run is the regression signal.
+#
+# Cold Turkey has a 5 s LCP ceiling instead of 2.5 s until its hero strip
+# stops shipping 683 px files into 238 px frames (#45).
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+      - name: Run Lighthouse CI against production
+        working-directory: frontend
+        run: npx --yes @lhci/cli@0.18.0 autorun --config=./lighthouserc.json
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: frontend/.lighthouseci/
+          retention-days: 14
