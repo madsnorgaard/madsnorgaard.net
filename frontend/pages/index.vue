@@ -223,6 +223,35 @@ const ogAvailability = status.value?.availability ?? 'available'
 const ogNote = status.value?.availabilityNote ?? ''
 const ogImageUrl = `https://madsnorgaard.net/og-image.png?availability=${ogAvailability}${ogNote ? `&note=${encodeURIComponent(ogNote)}` : ''}`
 
+const DEVELOP_KEY = 'print-developed'
+
+function startDeveloping() {
+  try {
+    if (sessionStorage.getItem(DEVELOP_KEY) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    sessionStorage.setItem(DEVELOP_KEY, '1')
+    document.documentElement.classList.add('develop-print')
+  }
+  catch {}
+}
+
+onBeforeMount(startDeveloping)
+
+onMounted(() => {
+  const root = document.documentElement
+  if (!root.classList.contains('develop-print')) return
+  document.querySelector('.home-hero__print')?.addEventListener('animationend', (event) => {
+    if ((event as AnimationEvent).animationName === 'develop-print') root.classList.remove('develop-print')
+  })
+})
+
+useHead({
+  script: [{
+    key: 'develop-print',
+    tagPosition: 'head',
+    innerHTML: `try{if(!sessionStorage.getItem('${DEVELOP_KEY}')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('${DEVELOP_KEY}','1');document.documentElement.classList.add('develop-print')}}catch(e){}`,
+  }],
+})
+
 useHead({
   title: 'Mads Nørgaard: Developer + DevOps',
   // The title already carries the name; skip the site-wide "| Mads Nørgaard" suffix.

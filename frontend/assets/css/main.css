@@ -827,6 +827,21 @@ h3.text-label {
   }
 }
 
+@keyframes develop-print {
+  0% {
+    filter: brightness(3) contrast(0.12) blur(2px);
+  }
+  15% {
+    filter: brightness(2.6) contrast(0.18) blur(1.5px);
+  }
+  55% {
+    filter: brightness(1.5) contrast(0.6) blur(0.5px);
+  }
+  100% {
+    filter: none;
+  }
+}
+
 @keyframes enter-rise {
   from {
     opacity: 0;
@@ -835,6 +850,10 @@ h3.text-label {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .develop-print .home-hero__print .ops__image {
+    animation: develop-print 5s ease-out 0.4s both;
+  }
+
   .enter {
     animation: enter-rise 700ms var(--ease) both;
     animation-delay: calc(var(--i, 0) * 90ms);
@@ -865,6 +884,7 @@ h3.text-label {
 }
 
 @media print {
+  .home-hero__print .ops__image,
   .enter,
   .reveal,
   .reveal-develop,
