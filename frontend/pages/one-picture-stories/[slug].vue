@@ -140,6 +140,36 @@ useHead({
     { name: 'twitter:image',       content: _img },
   ],
 })
+
+const _taken = isoDateOrUndefined(post.value?.featuredImage?.exif?.takenAt)
+const _imageId = `https://madsnorgaard.net/one-picture-stories/${post.value?.slug ?? route.params.slug}#photograph`
+
+useSchemaOrg([
+  defineBreadcrumb({
+    itemListElement: [
+      { name: 'One picture stories', item: '/one-picture-stories' },
+      { name: _title },
+    ],
+  }),
+  ...(_img
+    ? [defineImage({
+        '@id': _imageId,
+        url: _img,
+        name: _title,
+        caption: _desc,
+        ...(post.value?.featuredImage?.width ? { width: post.value.featuredImage.width, height: post.value.featuredImage.height } : {}),
+        ...(_taken ? { dateCreated: _taken } : {}),
+        ...photoCredit(),
+      })]
+    : []),
+  defineArticle({
+    headline: _title,
+    description: _desc,
+    datePublished: post.value?.date,
+    ...(_img ? { image: { '@id': _imageId } } : {}),
+    author: { '@id': PHOTOGRAPHER['@id'] },
+  }),
+])
 </script>
 
 <style scoped>
