@@ -59,8 +59,9 @@ export default defineEventHandler(async (event) => {
 
   const url = `${base}/wp-json/wp/v2/event-photos?${params.toString()}`
   const { data: posts, total, totalPages } = await wpFetchWithHeaders<any[]>(url, { fresh: true })
+  if (!Array.isArray(posts)) throw wpUnavailable()
 
-  const photos = (Array.isArray(posts) ? posts : []).map(toEventPhoto)
+  const photos = posts.map(toEventPhoto)
 
   return { photos, total, totalPages, page, perPage: PER_PAGE }
 })

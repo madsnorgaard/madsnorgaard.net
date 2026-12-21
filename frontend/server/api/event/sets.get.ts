@@ -23,7 +23,8 @@ export default defineEventHandler(async (event) => {
   const parents = await wpFetch<any[]>(
     `${base}/wp-json/wp/v2/event-sets?slug=${encodeURIComponent(EVENT_SLUG)}&_fields=id,slug&per_page=1`, { fresh: true }
   )
-  const parentId = Array.isArray(parents) && parents[0]?.id ? Number(parents[0].id) : 0
+  if (!Array.isArray(parents)) throw wpUnavailable()
+  const parentId = parents[0]?.id ? Number(parents[0].id) : 0
   if (!parentId) {
     return { event: EVENT_SLUG, sets: [] }
   }
@@ -32,7 +33,8 @@ export default defineEventHandler(async (event) => {
     `${base}/wp-json/wp/v2/event-sets?parent=${parentId}&per_page=100&orderby=name&order=asc&_fields=id,name,slug,count,parent`, { fresh: true }
   )
 
-  const sets = (Array.isArray(children) ? children : [])
+  if (!Array.isArray(children)) throw wpUnavailable()
+  const sets = children
     .map((t: any) => ({
       id: t.id,
       name: decodeEntities(t.name ?? ''),
