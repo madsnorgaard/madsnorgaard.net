@@ -220,6 +220,15 @@ h3.text-label {
   border-bottom-color: var(--color-text);
 }
 
+.site-menu {
+  display: contents;
+}
+
+.site-menu__footer,
+.menu-toggle {
+  display: none;
+}
+
 /* ─── Site Footer ────────────────────────────────────────────────────── */
 
 .site-footer {
@@ -460,40 +469,160 @@ h3.text-label {
   }
 
   .site-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    height: auto;
-    padding: 0.75rem 1rem 0;
-    gap: 0.5rem 1rem;
+    height: 56px;
+    gap: 1rem;
   }
 
   .site-header__end {
-    display: contents;
+    gap: 0.5rem;
   }
 
-  .site-header__end nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin: 0 -1rem;
-    padding: 0 1rem;
-    overflow-x: auto;
-    scrollbar-width: none;
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 5.5rem;
+    height: 32px;
+    padding: 0 0.75rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 150ms var(--ease);
+  }
+
+  .menu-toggle[aria-expanded='true'] {
+    border-color: var(--color-text);
+  }
+
+  .menu-toggle__icon {
+    position: relative;
+    width: 12px;
+    height: 8px;
+  }
+
+  .menu-toggle__icon::before,
+  .menu-toggle__icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+    border-radius: 1px;
+    transition: transform 200ms var(--ease);
+  }
+
+  .menu-toggle__icon::before {
+    top: 0;
+  }
+
+  .menu-toggle__icon::after {
+    bottom: 0;
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__icon::before {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__icon::after {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  .site-menu {
+    position: fixed;
+    inset: 56px 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+    background: var(--color-bg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 200ms var(--ease), transform 200ms var(--ease), visibility 0s linear 200ms;
+  }
+
+  .site-menu.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 200ms var(--ease), transform 200ms var(--ease);
   }
 
   .site-nav {
-    flex-wrap: nowrap;
-    gap: 1.25rem;
-    white-space: nowrap;
+    flex-direction: column;
+    gap: 0;
+    counter-reset: site-nav;
+  }
+
+  .site-nav li {
+    counter-increment: site-nav;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .site-nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 0;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  .site-nav a::before {
+    content: counter(site-nav, decimal-leading-zero);
+    min-width: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .site-nav a.router-link-active {
+    color: var(--color-accent);
+  }
+
+  .site-nav a.router-link-active::before {
+    color: var(--color-accent);
+  }
+
+  .site-menu__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding-top: 2rem;
+    font-size: 0.875rem;
+  }
+
+  .site-menu__footer a {
+    color: var(--color-muted);
+  }
+
+  html.menu-open {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-menu,
+    .site-menu.is-open {
+      transform: none;
+    }
   }
 
   .site-header .search-trigger .search-trigger__key {
     display: none;
+  }
+
+  .site-header .search-trigger {
+    padding: 0 0.75rem;
   }
 
   .post-card {
