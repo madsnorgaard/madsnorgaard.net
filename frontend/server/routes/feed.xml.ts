@@ -7,8 +7,9 @@ export default defineEventHandler(async (event) => {
   const data = await event.$fetch<{ posts: DrupalBlogPost[] }>('/api/drupal/blog', {
     query: { page: 1, limit: 30 },
   }).catch(() => null)
+  if (!data) throw createError({ statusCode: 503, statusMessage: 'Writing feed temporarily unavailable' })
 
-  const posts = (data?.posts ?? [])
+  const posts = data.posts
     .filter(post => !post.tags?.some(tag => isChangelogTag(tag.name)))
     .slice(0, 20)
 
