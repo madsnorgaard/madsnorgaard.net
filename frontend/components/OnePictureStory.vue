@@ -5,8 +5,9 @@
         v-if="current.image"
         :key="current.id"
         :image="current.image"
-        sizes="(max-width: 900px) 100vw, 640px"
+        sizes="(max-width: 900px) 100vw, 960px"
         class="ops__image"
+        :class="isWide ? 'ops__image--wide' : 'ops__image--tall'"
         eager
       />
     </NuxtLink>
@@ -57,6 +58,11 @@ const index = useState('one-picture-story-index', () => (count.value ? dayOfYear
 
 const current = computed(() => props.stories?.[index.value] ?? null)
 
+const isWide = computed(() => {
+  const img = current.value?.image as { width?: number, height?: number } | null | undefined
+  return !!img?.width && !!img?.height && img.width / img.height >= 3 / 2
+})
+
 function step(delta: number) {
   if (!count.value) return
   index.value = (index.value + delta + count.value) % count.value
@@ -83,9 +89,17 @@ const pad = (n: number) => String(n).padStart(2, '0')
   display: block;
   max-width: 100%;
   max-height: 100%;
-  width: auto;
-  height: auto;
   object-fit: contain;
+}
+
+.ops__image--wide {
+  width: 100%;
+  height: auto;
+}
+
+.ops__image--tall {
+  width: auto;
+  height: 100%;
 }
 
 .ops__caption {
