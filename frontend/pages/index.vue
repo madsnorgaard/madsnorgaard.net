@@ -171,15 +171,6 @@
       <p v-else class="home-empty">No projects yet</p>
     </section>
 
-    <section class="home-shell theme-dark">
-      <div class="container">
-        <header class="home-head reveal">
-          <h2 class="home-head__title">Shell</h2>
-          <p class="home-head__lede">The CV and projects as a shell, with a few hidden commands</p>
-        </header>
-        <Terminal />
-      </div>
-    </section>
   </div>
 </template>
 
@@ -791,19 +782,6 @@ useHead({
   font-variant-numeric: tabular-nums;
 }
 
-/* Shell */
-
-.home-shell {
-  background: var(--color-bg);
-  color: var(--color-text);
-  padding: 6rem 0;
-}
-
-.home-shell :deep(.terminal) {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-}
-
 @media (max-width: 1024px) {
   .essay--3,
   .essay--4,
@@ -908,8 +886,7 @@ useHead({
 
   .home-essays,
   .home-split,
-  .home-work,
-  .home-shell {
+  .home-work {
     padding-top: 4rem;
     padding-bottom: 4rem;
   }

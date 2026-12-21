@@ -169,15 +169,6 @@ async function runBootSequence() {
   }
   await delay(520)
   booted.value = true
-  await nextTick()
-  // Touch devices: skip auto-focus — opening the soft keyboard unprompted is jarring,
-  // and scrollIntoView targets the layout viewport which doesn't account for the overlay keyboard.
-  // Let the user tap first; focusInput() handles keyboard-aware scrolling.
-  const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
-  if (!isTouchDevice) {
-    inputEl.value?.focus()
-    termEl.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }
 }
 
 // ── Scroll helpers ─────────────────────────────────────────────────────────────
@@ -245,6 +236,8 @@ function handleKeydown(e: KeyboardEvent) {
     e.preventDefault(); navigateHistory(1)
   } else if (e.key === 'Tab') {
     e.preventDefault(); tabComplete()
+  } else if (e.key === 'Escape') {
+    inputEl.value?.blur()
   }
 }
 

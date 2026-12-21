@@ -9,9 +9,8 @@ test.describe('Homepage', () => {
     await expect(page).toHaveTitle(/Mads Nørgaard/)
   })
 
-  test('terminal renders', async ({ page }) => {
-    await expect(page.locator('.terminal')).toBeVisible()
-    await expect(page.locator('.terminal__label')).toContainText('visitor@madsnorgaard.net')
+  test('has no shell, which lives on the CV page', async ({ page }) => {
+    await expect(page.locator('.terminal')).toHaveCount(0)
   })
 
   test('status block renders', async ({ page }) => {

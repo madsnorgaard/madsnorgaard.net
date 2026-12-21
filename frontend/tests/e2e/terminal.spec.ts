@@ -1,15 +1,11 @@
 import { test, expect } from '@playwright/test'
 
 async function focusTerminal(page: import('@playwright/test').Page) {
-  // Wait for Vue hydration: hidden input must exist and have type="text" (set by Vue v-model)
-  await page.waitForFunction(() => {
-    const el = document.querySelector('.terminal__hidden-input') as HTMLInputElement | null
-    return el?.type === 'text'
-  })
-  // Focus directly via JS; pointer-events: none blocks Playwright click, not JS focus
-  await page.evaluate(() => {
-    ;(document.querySelector('.terminal__hidden-input') as HTMLInputElement)?.focus()
-  })
+  const terminal = page.locator('.terminal')
+  await terminal.scrollIntoViewIfNeeded()
+  await expect(page.locator('.terminal__current')).toBeVisible({ timeout: 15_000 })
+  await terminal.click()
+  await expect(page.locator('.terminal__hidden-input')).toBeFocused()
 }
 
 async function runCommand(page: import('@playwright/test').Page, command: string) {
@@ -21,7 +17,7 @@ async function runCommand(page: import('@playwright/test').Page, command: string
 
 test.describe('Terminal', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/curriculum-vitae', { waitUntil: 'networkidle' })
     await focusTerminal(page)
   })
 
@@ -39,7 +35,7 @@ test.describe('Terminal', () => {
   test('help: lists available commands', async ({ page }) => {
     await runCommand(page, 'help')
     const output = page.locator('.terminal__history-item').last().locator('.terminal__output-text')
-    await expect(output).toContainText('Available commands')
+    await expect(output).toContainText(/available commands/i)
     await expect(output).toContainText('whoami')
     await expect(output).toContainText('skills')
     await expect(output).toContainText('contact')
@@ -115,4 +111,32 @@ test.describe('Terminal', () => {
 
     await expect(page.locator('.terminal__history-item')).toHaveCount(0)
   })
+
+  test('Escape lets go of the keyboard', async ({ page }) => {
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.terminal__hidden-input')).not.toBeFocused()
+  })
+})
+
+test.describe('Terminal placement', () => {
+  test('booting does not take focus or move the page', async ({ page }) => {
+    await page.goto('/curriculum-vitae', { waitUntil: 'networkidle' })
+    await page.locator('.terminal').scrollIntoViewIfNeeded()
+    await expect(page.locator('.terminal__current')).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('.terminal__hidden-input')).not.toBeFocused()
+  })
+
+  for (const device of [
+    { name: 'phone', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+    { name: 'tablet', viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },
+  ]) {
+    test(`is not shown on a ${device.name}`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: device.viewport, hasTouch: device.hasTouch, isMobile: device.isMobile })
+      const page = await context.newPage()
+      await page.goto('/curriculum-vitae', { waitUntil: 'networkidle' })
+      await expect(page.getByRole('heading', { level: 1, name: 'Curriculum Vitae' })).toBeVisible()
+      await expect(page.locator('.terminal')).toHaveCount(0)
+      await context.close()
+    })
+  }
 })

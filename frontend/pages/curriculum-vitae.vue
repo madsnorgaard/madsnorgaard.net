@@ -69,6 +69,14 @@
         </NuxtLink>
       </section>
 
+      <ClientOnly>
+        <section v-if="canShell" class="cv-shell cv-screen-only" aria-labelledby="cv-shell-title">
+          <h2 id="cv-shell-title" class="text-display cv-shell__title">The same CV, as a shell</h2>
+          <p class="cv-shell__lede">Click in and type <kbd>help</kbd>. A few commands are not listed. <kbd>Esc</kbd> lets go of the keyboard.</p>
+          <Terminal />
+        </section>
+      </ClientOnly>
+
       <!-- ─── Print note ─────────────────────────────────────────────── -->
       <p class="text-mono cv-screen-only" style="color: var(--color-muted); font-size: 0.75rem;">
         This page prints cleanly. <button @click="window.print()" style="background:none;border:none;color:var(--color-accent);font-family:var(--font-mono);font-size:0.75rem;cursor:pointer;padding:0;">Print PDF →</button>
@@ -94,6 +102,13 @@ function formatYear(dateString?: string) {
 
 const window = process.client ? globalThis.window : null
 
+const canShell = ref(false)
+onMounted(() => {
+  const query = globalThis.window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)')
+  canShell.value = query.matches
+  query.addEventListener('change', e => { canShell.value = e.matches })
+})
+
 usePageCard('curriculum-vitae')
 
 useHead({
@@ -112,6 +127,32 @@ useHead({
   line-height: 0.95;
   letter-spacing: -0.035em;
   margin: 0 0 1.25rem;
+}
+
+.cv-shell {
+  margin: 0 0 4rem;
+}
+
+.cv-shell__title {
+  font-size: 1.5rem;
+  margin: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cv-shell__lede {
+  margin: 1rem 0 1.5rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.cv-shell__lede kbd {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
 }
 
 .cv-summary {
