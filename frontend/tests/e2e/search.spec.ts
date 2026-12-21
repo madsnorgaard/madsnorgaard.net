@@ -41,7 +41,7 @@ test.describe('Site search', () => {
   })
 
   test('typing in the shell does not open search', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/curriculum-vitae', { waitUntil: 'networkidle' })
     const shell = page.locator('.terminal input').first()
     test.skip(!(await shell.count()), 'no shell input')
     await page.locator('.terminal').scrollIntoViewIfNeeded()

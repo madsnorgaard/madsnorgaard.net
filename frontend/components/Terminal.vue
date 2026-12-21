@@ -169,15 +169,6 @@ async function runBootSequence() {
   }
   await delay(520)
   booted.value = true
-  await nextTick()
-  // Touch devices: skip auto-focus — opening the soft keyboard unprompted is jarring,
-  // and scrollIntoView targets the layout viewport which doesn't account for the overlay keyboard.
-  // Let the user tap first; focusInput() handles keyboard-aware scrolling.
-  const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
-  if (!isTouchDevice) {
-    inputEl.value?.focus()
-    termEl.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }
 }
 
 // ── Scroll helpers ─────────────────────────────────────────────────────────────
@@ -245,6 +236,8 @@ function handleKeydown(e: KeyboardEvent) {
     e.preventDefault(); navigateHistory(1)
   } else if (e.key === 'Tab') {
     e.preventDefault(); tabComplete()
+  } else if (e.key === 'Escape') {
+    inputEl.value?.blur()
   }
 }
 
@@ -391,7 +384,7 @@ async function runOps(): Promise<string> {
       ? `ARCHIVE TOTAL  : ${total} entries`
       : `RETRIEVED      : ${posts.length} posts (total count unavailable)`
 
-    return `<pre class="terminal__ops">OPERATIONS INTEL  ─  madsnorgaard.net\n${hr}\nLATEST TRANSMISSIONS FROM DRUPAL BACKEND${postLines}\n\n${hr}\n${archiveLine}\nBACKEND        : Drupal 11 JSON:API\nPROXY          : Nuxt 3 server route\nSTATUS         : ${posts.length > 0 ? '█ NOMINAL' : '░ NO DATA'}\n${hr}</pre>`
+    return `<pre class="terminal__ops">OPERATIONS INTEL  ─  madsnorgaard.net\n${hr}\nLATEST TRANSMISSIONS FROM DRUPAL BACKEND${postLines}\n\n${hr}\n${archiveLine}\nBACKEND        : Drupal 11 JSON:API\nPROXY          : Nuxt 4 server route\nSTATUS         : ${posts.length > 0 ? '█ NOMINAL' : '░ NO DATA'}\n${hr}</pre>`
   } catch {
     return '<pre>OPS: failed to reach backend\nCheck that Drupal is reachable from the server.</pre>'
   }
@@ -512,7 +505,7 @@ Documentary photographer.</pre>`
   PHP 8          still here, still fast
   Docker         everything lives in a container
   GitHub Actions automated the boring parts
-  Vue / Nuxt 3   this site runs on it
+  Vue / Nuxt 4   this site runs on it
 
 Regularly
   Traefik  MariaDB  Redis  Solr  Linux
@@ -670,7 +663,7 @@ Common commands: status  log  diff  add  commit  push  pull  blame</pre>`
 
     case 'uname':
       if (arg.includes('-a') || arg === 'a') {
-        return '<pre>Nuxt 3 madsnorgaard.net 3.14.0 Linux (Kontabo VPS2, Traefik, Docker) x86_64</pre>'
+        return '<pre>Nuxt madsnorgaard.net Linux (self-hosted, Traefik, Docker) x86_64</pre>'
       }
       return '<pre>Nuxt</pre>'
 
@@ -784,9 +777,9 @@ Full version: madsnorgaard.net/curriculum-vitae</pre>`
     case 'neofetch':
       return `<pre>  |\\  /|  |\\  |   visitor@madsnorgaard.net
   | \\/ |  |  \\ |   ─────────────────────────────────
-  |    |  |   \\|   OS       Nuxt 3 / Linux x86_64
-                   Host     Contabo VPS2 · Ubuntu 20.04
-  madsnorgaard     Stack    Drupal 11 → Nuxt 3 → You
+  |    |  |   \\|   OS       Nuxt 4 / Linux x86_64
+                   Host     Self-hosted VPS in Germany
+  madsnorgaard     Stack    Drupal 11 → Nuxt 4 → You
   .net             Shell    bash · IBM Plex Mono
                    Uptime   247 days, 3 hours
                    Memory   12.1 GiB / 30 GiB
@@ -867,23 +860,23 @@ MiB Swap:     0.0 total      0.0 free     0.0 used  ← no swap (known issue)
         └──────────┬───────────┘
                    │
         ┌──────────┴───────────┐
-        │    CLOUDFLARE DNS    │  DDoS · SSL · CDN
+        │         DNS          │
         └──────────┬───────────┘
                    │
         ┌──────────┴───────────┐
-        │    TRAEFIK  v2.2     │  VPS2 · Contabo
-        └──┬────────┬──────────┘  Ubuntu 20.04
+        │       TRAEFIK        │  TLS · routing
+        └──┬────────┬──────────┘  self-hosted, Germany
            │        │
     ┌──────┴──┐  ┌──┴──────┐  ┌──────────┐
-    │  Nuxt 3 │  │Drupal 11│  │ +36 more │
-    │  :3000  │  │  :80    │  │  ctrs    │
+    │  Nuxt 4 │  │Drupal 11│  │ and more │
+    │         │  │         │  │ services │
     └────┬────┘  └────┬────┘  └──────────┘
          │            │
    [YOU ARE]     [JSON:API]
    [  HERE ]     [→ this data]
 ──────────────────────────────────────────────────
-Jump host : VPS1 (GitLab CI · GitHub Runners)
-Monitoring: Grafana · Prometheus · Loki · cAdvisor</pre>`
+Deploys   : GitHub Actions on every push to main
+Monitoring: Grafana · Prometheus · Loki</pre>`
 
     case 'decode':
       return runDecode()

@@ -118,6 +118,7 @@ export default defineNuxtConfig({
     nobelApiBase: 'https://api.nobelprize.org/2.1',
     public: {
       siteUrl: 'https://madsnorgaard.net',
+      deployedAt: new Date().toISOString(),
     },
   },
 

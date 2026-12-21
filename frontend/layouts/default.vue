@@ -29,6 +29,7 @@
         <a href="mailto:mads@madsnorgaard.net">mads@madsnorgaard.net</a>
         <a href="https://github.com/madsnorgaard" target="_blank" rel="noopener noreferrer">GitHub</a>
       </span>
+      <SiteColophon />
     </footer>
   </div>
 </template>

@@ -171,15 +171,6 @@
       <p v-else class="home-empty">No projects yet</p>
     </section>
 
-    <section class="home-shell theme-dark">
-      <div class="container">
-        <header class="home-head reveal">
-          <h2 class="home-head__title">Shell</h2>
-          <p class="home-head__lede">The CV and projects as a shell, with a few hidden commands</p>
-        </header>
-        <Terminal />
-      </div>
-    </section>
   </div>
 </template>
 
@@ -231,6 +222,35 @@ function formatDate(dateString: string) {
 const ogAvailability = status.value?.availability ?? 'available'
 const ogNote = status.value?.availabilityNote ?? ''
 const ogImageUrl = `https://madsnorgaard.net/og-image.png?availability=${ogAvailability}${ogNote ? `&note=${encodeURIComponent(ogNote)}` : ''}`
+
+const DEVELOP_KEY = 'print-developed'
+
+function startDeveloping() {
+  try {
+    if (sessionStorage.getItem(DEVELOP_KEY) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    sessionStorage.setItem(DEVELOP_KEY, '1')
+    document.documentElement.classList.add('develop-print')
+  }
+  catch {}
+}
+
+onBeforeMount(startDeveloping)
+
+onMounted(() => {
+  const root = document.documentElement
+  if (!root.classList.contains('develop-print')) return
+  document.querySelector('.home-hero__print')?.addEventListener('animationend', (event) => {
+    if ((event as AnimationEvent).animationName === 'develop-print') root.classList.remove('develop-print')
+  })
+})
+
+useHead({
+  script: [{
+    key: 'develop-print',
+    tagPosition: 'head',
+    innerHTML: `try{if(!sessionStorage.getItem('${DEVELOP_KEY}')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('${DEVELOP_KEY}','1');document.documentElement.classList.add('develop-print')}}catch(e){}`,
+  }],
+})
 
 useHead({
   title: 'Mads Nørgaard: Developer + DevOps',
@@ -791,19 +811,6 @@ useHead({
   font-variant-numeric: tabular-nums;
 }
 
-/* Shell */
-
-.home-shell {
-  background: var(--color-bg);
-  color: var(--color-text);
-  padding: 6rem 0;
-}
-
-.home-shell :deep(.terminal) {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-}
-
 @media (max-width: 1024px) {
   .essay--3,
   .essay--4,
@@ -908,8 +915,7 @@ useHead({
 
   .home-essays,
   .home-split,
-  .home-work,
-  .home-shell {
+  .home-work {
     padding-top: 4rem;
     padding-bottom: 4rem;
   }
