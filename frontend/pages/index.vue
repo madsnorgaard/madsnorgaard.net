@@ -244,7 +244,7 @@ onMounted(() => {
   })
 })
 
-useHead({
+if (import.meta.server) useHead({
   script: [{
     key: 'develop-print',
     tagPosition: 'head',
