@@ -32,9 +32,9 @@
       </details>
     </nav>
 
-    <ol v-if="posts?.posts?.length" class="writing-rows">
+    <ol v-if="articles.length" class="writing-rows">
       <li
-        v-for="post in posts.posts"
+        v-for="post in articles"
         :key="post.id"
         class="writing-row reveal"
         :class="{ 'writing-row--cover': post.coverImage }"
@@ -77,6 +77,16 @@
       <template v-if="currentTag">No posts tagged "{{ currentTag }}".</template>
       <template v-else>No posts yet.</template>
     </p>
+
+    <details v-if="changelog.length" class="writing-changelog">
+      <summary>Site changelog, {{ changelog.length }} {{ changelog.length === 1 ? 'entry' : 'entries' }}</summary>
+      <ol class="writing-changelog__list">
+        <li v-for="post in changelog" :key="post.id">
+          <time :datetime="post.date">{{ formatDate(post.date) }}</time>
+          <NuxtLink :to="`/writing/${post.slug}`">{{ post.title }}</NuxtLink>
+        </li>
+      </ol>
+    </details>
   </div>
 </template>
 
@@ -89,14 +99,22 @@ const currentTag = computed(() => route.query.tag as string | undefined)
 const { data: posts } = await useFetch<{ posts: DrupalBlogPost[]; total: number }>('/api/drupal/blog', {
   query: computed(() => ({
     page: 1,
-    limit: 20,
+    limit: 100,
     ...(currentTag.value ? { tag: currentTag.value } : {}),
   })),
 })
 
+const showChangelogInline = computed(() => isChangelogTag(currentTag.value))
+const articles = computed(() =>
+  (posts.value?.posts ?? []).filter(p => showChangelogInline.value || !isChangelogPost(p)),
+)
+const changelog = computed(() =>
+  showChangelogInline.value ? [] : (posts.value?.posts ?? []).filter(isChangelogPost),
+)
+
 const allTags = computed<Array<DrupalTag & { count: number }>>(() => {
   const map = new Map<string, DrupalTag & { count: number }>()
-  posts.value?.posts?.forEach(p =>
+  articles.value.forEach(p =>
     p.tags?.forEach((t) => {
       const seen = map.get(t.id)
       map.set(t.id, { ...t, count: (seen?.count ?? 0) + 1 })
@@ -152,6 +170,46 @@ useHead(() => ({
 .writing-index__lede {
   color: var(--color-muted);
   margin: 0 0 2.5rem;
+}
+
+.writing-changelog {
+  margin: 3rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.writing-changelog summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  min-height: 24px;
+}
+
+.writing-changelog__list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.writing-changelog__list li {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.writing-changelog__list time {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.writing-changelog__list a:hover {
+  color: var(--color-accent);
 }
 
 .writing-index__rss {
