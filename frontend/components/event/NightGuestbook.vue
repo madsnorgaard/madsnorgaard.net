@@ -29,7 +29,7 @@
             maxlength="60"
             required
             autocomplete="name"
-          />
+          >
         </label>
         <label class="gb__label">
           <span class="gb__label-txt">Your memory of this night</span>
@@ -49,7 +49,7 @@
           tabindex="-1"
           autocomplete="off"
           aria-hidden="true"
-        />
+        >
         <div class="gb__actions">
           <button class="gb__submit" type="submit" :disabled="state === 'sending' || !canSubmit">
             {{ state === 'sending' ? 'Sending…' : 'Leave a memory' }}

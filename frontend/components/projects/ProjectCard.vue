@@ -62,7 +62,7 @@ const host = computed(() => {
 const initials = computed(() =>
   props.project.shortCode ||
   props.project.title
-    .split(/[\s\-_\.]+/)
+    .split(/[\s\-_.]+/)
     .filter(Boolean)
     .slice(0, 3)
     .map(w => w[0]?.toUpperCase() ?? '')

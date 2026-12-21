@@ -3,27 +3,27 @@
     <Transition name="lightbox">
       <div
         v-if="active"
+        ref="lightboxEl"
         class="lightbox theme-dark"
         role="dialog"
         aria-modal="true"
         aria-label="Photo viewer"
-        @click="close"
         tabindex="0"
-        ref="lightboxEl"
+        @click="close"
       >
         <div class="lightbox__noise" />
 
         <button
           v-if="images.length > 1"
           class="lightbox__nav lightbox__nav--prev"
-          @click.stop="prev"
           aria-label="Previous image"
+          @click.stop="prev"
         >&lt;</button>
         <button
           v-if="images.length > 1"
           class="lightbox__nav lightbox__nav--next"
-          @click.stop="next"
           aria-label="Next image"
+          @click.stop="next"
         >&gt;</button>
 
         <div class="lightbox__frame" @click.stop>
@@ -40,7 +40,7 @@
               @click.stop="onImageClick"
               @touchstart.passive="onTouchStart"
               @touchend.passive="onTouchEnd"
-            />
+            >
           </div>
           <div class="lightbox__hud">
             <button
@@ -69,7 +69,7 @@
           </div>
         </div>
 
-        <button class="lightbox__close" @click.stop="close" aria-label="Close">
+        <button class="lightbox__close" aria-label="Close" @click.stop="close">
           <span class="lightbox__close-key">esc</span>
         </button>
       </div>
@@ -158,7 +158,9 @@ function onTouchStart(e: TouchEvent) {
 }
 function onTouchEnd(e: TouchEvent) {
   const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX
-  if (Math.abs(dx) > 40) (dx < 0 ? next() : prev())
+  if (Math.abs(dx) <= 40) return
+  if (dx < 0) next()
+  else prev()
 }
 
 function close() {

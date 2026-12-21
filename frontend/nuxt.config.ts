@@ -8,6 +8,7 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     '@nuxtjs/seo',
     '@nuxt/fonts',
+    '@nuxt/eslint',
   ],
 
   site: {

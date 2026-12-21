@@ -17,7 +17,7 @@
           :fetchpriority="i < 2 ? 'high' : undefined"
           decoding="async"
           class="hero__thumb"
-        />
+        >
       </div>
     </div>
     <div class="hero__scrim" aria-hidden="true" />

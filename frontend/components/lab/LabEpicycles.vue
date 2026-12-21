@@ -178,7 +178,8 @@ function draw() {
       ctx.beginPath()
       s.pts.forEach((p, i) => {
         const [x, y] = toScreen(p)
-        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)
+        if (i) ctx.lineTo(x, y)
+        else ctx.moveTo(x, y)
       })
       ctx.closePath()
       ctx.stroke()
@@ -221,7 +222,8 @@ function draw() {
       ctx.beginPath()
       joints.forEach((p, j) => {
         const [x, y] = toScreen(p)
-        j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)
+        if (j) ctx.lineTo(x, y)
+        else ctx.moveTo(x, y)
       })
       ctx.stroke()
       // Pen tip: the hot spot of the beam

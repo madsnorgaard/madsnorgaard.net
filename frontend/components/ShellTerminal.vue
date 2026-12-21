@@ -1,5 +1,6 @@
 <template>
-  <div ref="termEl" class="terminal"
+  <div
+ref="termEl" class="terminal"
        :class="[{ 'terminal--glitch': glitching }, glitching ? `terminal--glitch-${glitchLevel}` : '']"
        @click="focusInput">
     <!-- Title bar -->
@@ -53,7 +54,7 @@
 
       <!-- Rotating hint strip -->
       <div class="terminal__hint-bar" aria-hidden="true">
-        <span class="terminal__hint-text" :key="hintIndex">{{ HINTS[hintIndex % HINTS.length] }}</span>
+        <span :key="hintIndex" class="terminal__hint-text">{{ HINTS[hintIndex % HINTS.length] }}</span>
       </div>
     </template>
 
@@ -69,7 +70,7 @@
       aria-label="Terminal input"
       :disabled="!booted"
       @keydown="handleKeydown"
-    />
+    >
   </div>
 </template>
 

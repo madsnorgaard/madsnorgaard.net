@@ -104,8 +104,8 @@
 
     <!-- Lightbox with the social + takedown controls in its HUD -->
     <PhotoLightbox
-      :images="lightboxImages"
       v-model:index="lbIndex"
+      :images="lightboxImages"
       :active="lbActive"
       :show-filename="false"
       :morph-name="morphName"
@@ -328,7 +328,8 @@ function applyOpen(i: number) {
 function syncPhotoUrl(id: number, replace = false) {
   if (route.query.photo === String(id)) return
   const q = { ...route.query, photo: String(id) }
-  replace ? router.replace({ query: q }) : router.push({ query: q })
+  if (replace) router.replace({ query: q })
+  else router.push({ query: q })
 }
 
 // Wrap a DOM-mutating callback in a View Transition when supported, so the
