@@ -73,13 +73,13 @@
         <section v-if="canShell" class="cv-shell cv-screen-only" aria-labelledby="cv-shell-title">
           <h2 id="cv-shell-title" class="text-display cv-shell__title">The same CV, as a shell</h2>
           <p class="cv-shell__lede">Click in and type <kbd>help</kbd>. A few commands are not listed. <kbd>Esc</kbd> lets go of the keyboard.</p>
-          <Terminal />
+          <ShellTerminal />
         </section>
       </ClientOnly>
 
       <!-- ─── Print note ─────────────────────────────────────────────── -->
       <p class="text-mono cv-screen-only" style="color: var(--color-muted); font-size: 0.75rem;">
-        This page prints cleanly. <button @click="window.print()" style="background:none;border:none;color:var(--color-accent);font-family:var(--font-mono);font-size:0.75rem;cursor:pointer;padding:0;">Print PDF →</button>
+        This page prints cleanly. <button style="background:none;border:none;color:var(--color-accent);font-family:var(--font-mono);font-size:0.75rem;cursor:pointer;padding:0;" @click="window.print()">Print PDF →</button>
       </p>
     </div>
   </div>
@@ -100,7 +100,7 @@ function formatYear(dateString?: string) {
   return new Date(dateString).getFullYear()
 }
 
-const window = process.client ? globalThis.window : null
+const window = import.meta.client ? globalThis.window : null
 
 const canShell = ref(false)
 onMounted(() => {

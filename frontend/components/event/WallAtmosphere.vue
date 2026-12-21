@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ spotlight: boolean }>()
+defineProps<{ spotlight: boolean }>()
 
 // `type: 'client'` => viewport coordinates. The spot overlay is position:fixed,
 // so it must track the cursor relative to the viewport; the default 'page'

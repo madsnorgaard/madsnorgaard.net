@@ -16,14 +16,14 @@
     <div class="lab-stage lab-stage--epi">
       <ClientOnly>
         <LabEpicycles
+          v-if="shapes.length"
           page="102"
           label="Lab · Fourier / DK"
-          v-if="shapes.length"
           :shapes="shapes"
           :default-n="initialN"
-          @update:n="n = $event"
           :max-stat-rows="3"
           aria-label="The outlines of Jutland and fourteen Danish islands being drawn by chains of rotating circles"
+          @update:n="n = $event"
         />
         <template #fallback>
           <div class="lab-placeholder" />

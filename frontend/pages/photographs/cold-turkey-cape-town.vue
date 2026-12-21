@@ -104,8 +104,8 @@
 
     <!-- Lightbox with the social + takedown controls in its HUD -->
     <PhotoLightbox
-      :images="lightboxImages"
       v-model:index="lbIndex"
+      :images="lightboxImages"
       :active="lbActive"
       :show-filename="false"
       :morph-name="morphName"
@@ -328,7 +328,8 @@ function applyOpen(i: number) {
 function syncPhotoUrl(id: number, replace = false) {
   if (route.query.photo === String(id)) return
   const q = { ...route.query, photo: String(id) }
-  replace ? router.replace({ query: q }) : router.push({ query: q })
+  if (replace) router.replace({ query: q })
+  else router.push({ query: q })
 }
 
 // Wrap a DOM-mutating callback in a View Transition when supported, so the
@@ -494,7 +495,7 @@ const ogTitle = computed(() => {
 
 const ogDescription = computed(() => {
   const og: any = ogPhoto.value
-  if (og?.setName) return `A photograph from ${og.setName} — Cold Turkey Cape Town. Were you there?`
+  if (og?.setName) return `A photograph from ${og.setName}, Cold Turkey Cape Town. Were you there?`
   return 'Thousands of photographs from Cold Turkey Cape Town. Find the night you were there, and relive it.'
 })
 
@@ -510,6 +511,24 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
   twitterImage: () => ogImage.value,
 })
+
+function photoSchema() {
+  const og: any = ogPhoto.value
+  const url = og?.images?.full
+  if (!og?.id || !url) return []
+  const taken = isoDateOrUndefined(og.captureDate)
+  return [defineImage({
+    url,
+    name: ogTitle.value,
+    caption: ogDescription.value,
+    ...(og.images.width ? { width: og.images.width, height: og.images.height } : {}),
+    ...(taken ? { dateCreated: taken } : {}),
+    contentLocation: { '@type': 'Place', name: 'Cape Town, South Africa' },
+    ...photoCredit(),
+  })]
+}
+
+useSchemaOrg(photoSchema())
 </script>
 
 <style scoped>

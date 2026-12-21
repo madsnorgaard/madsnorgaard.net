@@ -75,7 +75,7 @@
             loading="lazy"
             decoding="async"
             class="project-detail__single-img"
-          />
+          >
         </figure>
 
         <!-- Composite (2-3 images in flex row) -->
@@ -99,7 +99,7 @@
               loading="lazy"
               decoding="async"
               class="composite__image"
-            />
+            >
           </div>
         </div>
 
@@ -124,7 +124,7 @@
               loading="lazy"
               decoding="async"
               class="gallery__image"
-            />
+            >
           </div>
         </div>
       </template>
@@ -144,9 +144,9 @@
 
     <!-- Lightbox overlay (shared component) -->
     <PhotoLightbox
-      :images="lightboxImages"
       v-model:index="lightbox.index"
       v-model:active="lightbox.active"
+      :images="lightboxImages"
     />
   </article>
 </template>
@@ -154,7 +154,7 @@
 <script setup lang="ts">
 import type { PhotoExif } from '~/types/photo'
 import { extractContentImages, photoCredit } from '~/utils/photo-credit'
-import { formatDate, readingTime } from '~/composables/useContentMeta'
+import { formatDate } from '~/composables/useContentMeta'
 
 const route = useRoute()
 const [{ data: project, error: projectError }, { data: essays }] = await Promise.all([

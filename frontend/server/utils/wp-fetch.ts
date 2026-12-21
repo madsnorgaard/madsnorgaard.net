@@ -32,7 +32,7 @@ async function fetchWp(url: string): Promise<WpResponse | null> {
     const resp = await fetch(url, { headers })
     if (!resp.ok) return null
     const text = await resp.text()
-    const start = text.search(/[\[{]/)
+    const start = text.search(/[[{]/)
     if (start === -1) return null
     return {
       data: JSON.parse(text.slice(start)),
@@ -107,7 +107,7 @@ export async function wpPost<T>(url: string, body: unknown): Promise<T | null> {
     })
     if (!resp.ok) return null
     const text = await resp.text()
-    const start = text.search(/[\[{]/)
+    const start = text.search(/[[{]/)
     if (start === -1) return null
     return JSON.parse(text.slice(start)) as T
   } catch {

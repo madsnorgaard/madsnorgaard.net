@@ -231,7 +231,9 @@ function startDeveloping() {
     sessionStorage.setItem(DEVELOP_KEY, '1')
     document.documentElement.classList.add('develop-print')
   }
-  catch {}
+  catch {
+    return
+  }
 }
 
 onBeforeMount(startDeveloping)
@@ -244,7 +246,7 @@ onMounted(() => {
   })
 })
 
-useHead({
+if (import.meta.server) useHead({
   script: [{
     key: 'develop-print',
     tagPosition: 'head',

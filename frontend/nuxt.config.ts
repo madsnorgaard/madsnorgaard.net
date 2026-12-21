@@ -8,6 +8,7 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     '@nuxtjs/seo',
     '@nuxt/fonts',
+    '@nuxt/eslint',
   ],
 
   site: {
@@ -154,7 +155,7 @@ export default defineNuxtConfig({
 /*
  You found it.
 
- Built with Nuxt 3 + Drupal 11 (headless) + GitHub API + Docker
+ Built with Nuxt 4 + Drupal 11 (headless) + GitHub API + Docker
  Source: github.com/madsnorgaard/madsnorgaard.net
 
  The photography lives at photo.madsnorgaard.net

@@ -30,7 +30,7 @@
             :style="cell.photo.id === morphId ? { viewTransitionName: 'ct-hero-photo' } : undefined"
             loading="lazy"
             decoding="async"
-          />
+          >
           <span class="tile__overlay" aria-hidden="true">
             <span v-if="cell.photo.likeCount" class="tile__likes">♥ {{ cell.photo.likeCount }}</span>
           </span>

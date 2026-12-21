@@ -1,7 +1,7 @@
 // Posts tagged "changelog" in Drupal are commit-log summaries. They stay
-// published and linked but are noindexed and left out of the sitemap, so the
-// writing section ranks on the real articles. Used by pages/writing/[slug].vue
-// and server/api/__sitemap__/urls.ts.
+// published and linked but are noindexed, left out of the sitemap, feed and
+// search, and folded into a "Site changelog" list at the foot of /writing, so
+// the writing section ranks and reads on the real articles.
 export const CHANGELOG_TAG = 'changelog'
 
 export function isChangelogTag(name: string | undefined | null): boolean {
