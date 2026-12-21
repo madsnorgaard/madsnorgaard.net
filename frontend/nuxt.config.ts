@@ -30,8 +30,8 @@ export default defineNuxtConfig({
 
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
-    // Stories, series and subjects have no published content yet.
-    exclude: ['/api/**', '/stories', '/stories/**', '/series/**', '/subject/**'],
+    // Series and subjects have no published content yet.
+    exclude: ['/api/**', '/series/**', '/subject/**'],
   },
 
   robots: {
@@ -198,8 +198,6 @@ export default defineNuxtConfig({
     // /subject and /series have no photo-site equivalent (they 404 there): keep the
     // pages working but noindex them so they stop showing as thin, un-indexed duplicates.
     '/subject/**': { robots: false },
-    '/stories': { robots: false },
-    '/stories/**': { robots: false },
     '/series/**': { robots: false },
 
     // Event wall (Cold Turkey): short SWR on reads, NEVER cache the writes.

@@ -125,10 +125,6 @@ main:focus {
   letter-spacing: -0.015em;
 }
 
-.text-display--hero {
-  font-size: clamp(2.5rem, 6vw, 4.25rem);
-}
-
 .text-display--section {
   font-size: clamp(1.75rem, 3.5vw, 2.25rem);
 }
@@ -163,10 +159,6 @@ h3.text-label {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1.5rem;
-}
-
-.container--narrow {
-  max-width: 800px;
 }
 
 .container--reading {
@@ -257,60 +249,12 @@ h3.text-label {
   gap: 1.5rem;
 }
 
-/* ─── Shared link with underline ─────────────────────────────────────── */
-
-.link-underline {
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 1px;
-  transition: color 150ms var(--ease);
-}
-
-.link-underline:hover {
-  color: var(--color-accent);
-}
-
 /* ─── Section headings ───────────────────────────────────────────────── */
 
 .section {
   padding-top: 4rem;
   padding-bottom: 4rem;
   border-top: 1px solid var(--color-border);
-}
-
-.section__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.section__title {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-
-.section__lede {
-  margin: 0.5rem 0 0;
-  color: var(--color-muted);
-  font-size: 0.9375rem;
-}
-
-.section__all-link {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-  white-space: nowrap;
-  border-bottom: 1px solid var(--color-border);
-  transition: color 150ms var(--ease), border-color 150ms var(--ease);
-}
-
-.section__all-link:hover {
-  color: var(--color-text);
-  border-color: var(--color-text);
 }
 
 /* ─── Filter pills ─────────────────────────────────────────────────── */
@@ -377,14 +321,6 @@ h3.text-label {
 
 .post-card__title a:hover {
   color: var(--color-accent);
-}
-
-.post-card__teaser {
-  font-size: 0.9375rem;
-  color: var(--color-muted);
-  margin: 0;
-  line-height: 1.55;
-  max-width: 42rem;
 }
 
 /* ─── Projects grid ──────────────────────────────────────────────────── */
@@ -486,8 +422,7 @@ h3.text-label {
 
   .site-header,
   .site-footer,
-  .section:has(.terminal),
-  .photo-collision {
+  .section:has(.terminal) {
     display: none;
   }
 
@@ -602,25 +537,6 @@ h3.text-label {
 }
 
 .post-tag-link:hover { color: var(--color-accent); }
-
-/* ─── 404 ────────────────────────────────────────────────────────── */
-
-.post-404 {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  padding: 2rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  margin-top: 4rem;
-}
-
-.post-404__prompt { color: var(--color-muted); margin-bottom: 0.75rem; }
-.post-404__status { color: var(--color-accent); margin-bottom: 1.5rem; }
-.post-404__message { color: var(--color-muted); margin-bottom: 2rem; }
-.post-404__actions { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-.post-404__actions a { color: var(--color-text); transition: color 150ms var(--ease); }
-.post-404__actions a:hover { color: var(--color-accent); }
 
 /* ─── Lab (/lab): maths and data experiments ─────────────────────────── */
 
