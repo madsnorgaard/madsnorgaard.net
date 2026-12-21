@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
@@ -26,9 +28,11 @@
     "vue-router": "^4.6.5"
   },
   "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "commander": "^15.1.0",
+    "eslint": "^10.17.0",
     "typescript": "^5.5.0"
   },
   "overrides": {

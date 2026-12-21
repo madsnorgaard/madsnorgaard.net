@@ -20,7 +20,7 @@
             :alt="p.images?.alt || 'Cold Turkey Cape Town photograph'"
             loading="lazy"
             decoding="async"
-          />
+          >
           <span class="toppicks__likes"><span aria-hidden="true">♥</span> {{ p.likeCount }}</span>
         </button>
       </li>

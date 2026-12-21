@@ -21,7 +21,7 @@
           :alt="photo.images?.alt || ''"
           loading="lazy"
           decoding="async"
-        />
+        >
         <figcaption class="frame__no">{{ String(i + 1).padStart(2, '0') }}</figcaption>
       </figure>
     </div>

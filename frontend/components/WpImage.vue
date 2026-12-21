@@ -10,7 +10,7 @@
     :loading="eager ? 'eager' : 'lazy'"
     :fetchpriority="eager ? 'high' : undefined"
     decoding="async"
-  />
+  >
 </template>
 
 <script setup lang="ts">

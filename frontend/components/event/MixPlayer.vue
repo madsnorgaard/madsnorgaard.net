@@ -25,7 +25,7 @@
 
     <button class="mix__toggle" type="button" :aria-label="label" @click="toggle">
       <span class="mix__eq" :class="{ 'mix__eq--on': playing }" aria-hidden="true">
-        <i></i><i></i><i></i>
+        <i /><i /><i />
       </span>
       <span class="mix__label">{{ label }}</span>
     </button>
@@ -155,7 +155,10 @@ function toggle() {
 
 // `open` is the source of truth for intent; the page can flip it (e.g. the reel
 // starting) and we react the same as a direct toggle.
-watch(open, (v) => { v ? play() : pause() })
+watch(open, (v) => {
+  if (v) play()
+  else pause()
+})
 
 onMounted(() => { if (open.value) play() })
 onBeforeUnmount(clearBlockTimer)

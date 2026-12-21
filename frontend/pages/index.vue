@@ -231,7 +231,9 @@ function startDeveloping() {
     sessionStorage.setItem(DEVELOP_KEY, '1')
     document.documentElement.classList.add('develop-print')
   }
-  catch {}
+  catch {
+    return
+  }
 }
 
 onBeforeMount(startDeveloping)

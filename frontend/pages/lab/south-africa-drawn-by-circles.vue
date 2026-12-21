@@ -16,13 +16,13 @@
     <div class="lab-stage lab-stage--epi">
       <ClientOnly>
         <LabEpicycles
+          v-if="shapes.length"
           page="101"
           label="Lab · Fourier / ZA"
-          v-if="shapes.length"
           :shapes="shapes"
           :default-n="initialN"
-          @update:n="n = $event"
           aria-label="The outline of South Africa and Lesotho being drawn by chains of rotating circles"
+          @update:n="n = $event"
         />
         <template #fallback>
           <div class="lab-placeholder" />

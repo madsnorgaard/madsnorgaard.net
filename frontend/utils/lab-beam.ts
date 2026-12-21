@@ -38,7 +38,8 @@ function trace(ctx: CanvasRenderingContext2D, pts: Pt[], close: boolean) {
   ctx.beginPath()
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i]
-    i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])
+    if (i) ctx.lineTo(p[0], p[1])
+    else ctx.moveTo(p[0], p[1])
   }
   if (close) ctx.closePath()
 }
