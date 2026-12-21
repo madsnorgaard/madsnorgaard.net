@@ -11,6 +11,8 @@
           :srcset="thumb.srcset"
           :sizes="thumb.srcset ? '(max-width: 640px) 39vh, 57vh' : undefined"
           alt=""
+          :width="thumb.width"
+          :height="thumb.height"
           :loading="i < 5 ? 'eager' : 'lazy'"
           :fetchpriority="i < 2 ? 'high' : undefined"
           decoding="async"
@@ -53,8 +55,8 @@ const doubled = computed(() => {
   const t = props.thumbs.slice(0, 20).map((images) => {
     const built = buildSrcset(images.variants, 768)
     return built
-      ? { src: built.src, srcset: built.srcset }
-      : { src: fallbackSrc(images, 'small'), srcset: undefined }
+      ? { src: built.src, srcset: built.srcset, width: built.width, height: built.height }
+      : { src: fallbackSrc(images, 'small'), srcset: undefined, width: (images as any).width, height: (images as any).height }
   })
   return t.length ? [...t, ...t] : []
 })
@@ -90,6 +92,7 @@ const doubled = computed(() => {
 .hero__thumb {
   height: 38vh;
   width: auto;
+  aspect-ratio: 2 / 3;
   object-fit: cover;
   filter: grayscale(0.3) contrast(1.05);
   flex: 0 0 auto;
@@ -120,7 +123,7 @@ const doubled = computed(() => {
 
 .hero__kicker {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.18em;
   color: var(--color-muted);

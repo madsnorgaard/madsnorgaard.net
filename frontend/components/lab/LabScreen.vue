@@ -1,6 +1,5 @@
 <template>
   <figure class="screen" :class="{ 'screen--on': on }">
-    <div class="screen__spectrum" aria-hidden="true" />
     <header class="screen__bar">
       <span class="screen__page">P{{ page }}</span>
       <span class="screen__label">{{ label }}</span>
@@ -23,8 +22,8 @@
 <script setup lang="ts">
 // A 1980s instrument screen for the lab figures: teletext page header with a
 // ticking clock, oscilloscope graticule behind the drawing, CRT scanlines and
-// vignette over it, and the terminal's spectrum stripe down the left edge so
-// the lab reads as part of the same machine as the home page terminal.
+// vignette over it, so the lab reads as part of the same machine as the home
+// page terminal.
 withDefaults(defineProps<{
   page: string | number   // teletext page number: 101..105
   label: string           // "LAB · FOURIER / ZA"
@@ -54,24 +53,15 @@ onBeforeUnmount(() => clearInterval(timer))
 
 <style scoped>
 .screen {
+  --color-text: #EFE9DE;
+  --color-muted: #AAA398;
+  --color-faint: #8A847A;
+  --color-border: rgba(239, 233, 222, 0.1);
   position: relative;
   margin: 0;
   background: var(--lab-screen, #060606);
   border: 1px solid var(--color-border);
   overflow: hidden;
-}
-
-/* The terminal's spectrum stripe, same gradient, down the left edge. */
-.screen__spectrum {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  z-index: 3;
-  pointer-events: none;
-  opacity: 0.55;
-  background: linear-gradient(to bottom, #ff2020 0%, #ff6600 18%, #ffcc00 34%, #00cc44 50%, #0099ff 66%, #7733cc 82%, #ff0066 100%);
 }
 
 /* ── Teletext header ──────────────────────────────────────────────── */
@@ -83,7 +73,7 @@ onBeforeUnmount(() => clearInterval(timer))
   background: #111;
   border-bottom: 1px solid var(--color-border);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-muted);

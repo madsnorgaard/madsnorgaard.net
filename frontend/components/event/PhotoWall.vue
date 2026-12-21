@@ -184,7 +184,7 @@ useIntersectionObserver(
   border-radius: 999px;
   background: var(--color-bg);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-muted);
@@ -214,7 +214,7 @@ useIntersectionObserver(
 .wall__status {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   color: var(--color-muted);
   padding: 2.5rem 1rem;

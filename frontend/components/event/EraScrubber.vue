@@ -105,31 +105,41 @@ const years = computed(() => {
   top: 1.1rem;
   transform: translateX(-50%);
   font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  opacity: 0.6;
 }
 
 .era__dot {
   position: absolute;
   top: 0.5rem;
   transform: translate(-50%, -50%);
-  width: 9px;
-  height: 9px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+.era__dot::before {
+  content: '';
+  position: absolute;
+  inset: 7.5px;
   border-radius: 50%;
   border: 1px solid var(--color-muted);
   background: var(--color-bg);
-  cursor: pointer;
-  padding: 0;
-  transition: all 150ms ease;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
-.era__dot:hover {
+.era__dot:hover::before {
   border-color: var(--color-accent);
   background: var(--color-accent-dim);
-  transform: translate(-50%, -50%) scale(1.4);
+  transform: scale(1.4);
 }
-.era__dot--on {
+.era__dot:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+.era__dot--on::before {
   border-color: var(--color-accent);
   background: var(--color-accent);
   box-shadow: 0 0 8px rgba(208, 36, 62, 0.7);

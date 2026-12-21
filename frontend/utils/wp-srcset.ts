@@ -29,23 +29,6 @@ export function buildSrcset(
 }
 
 /**
- * Adapter for ResolvedPhoto.images (a Record of WP size name -> file), as
- * produced WP-side by _resolve_photos. Drops cropped sizes (thumbnail,
- * mauer_stills_thumb_*) which would lie about the aspect ratio.
- */
-export function variantsFromResolved(
-  images: Record<string, { url: string; width: number; height: number }> | undefined,
-): WpImageVariant[] {
-  if (!images) return []
-  return Object.entries(images)
-    .filter(([name]) => name !== 'thumbnail' && !name.startsWith('mauer_'))
-    .map(([, v]) => v)
-    .filter((v) => !!v?.url && v.width > 0)
-    .sort((a, b) => a.width - b.width)
-    .filter((v, i, arr) => i === 0 || v.width !== arr[i - 1].width)
-}
-
-/**
  * Degrade path for API payloads cached before `variants` existed: pick a
  * single flat-field URL. No widths known, so no srcset.
  */

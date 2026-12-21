@@ -45,18 +45,18 @@ defineEmits<{
 
 .sphere-filter__chip {
   font-family: var(--font-mono, 'IBM Plex Mono', monospace);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 0.45em 0.9em;
+  font-size: 0.75rem;
+  height: 28px;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-sm);
   background: transparent;
   border: 1px solid var(--color-border, #2A2A2A);
   color: var(--color-muted, #6B6763);
   cursor: pointer;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.5em;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color 150ms var(--ease), border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .sphere-filter__chip:hover {
@@ -70,18 +70,15 @@ defineEmits<{
 }
 
 .sphere-filter__chip.is-active {
-  color: var(--color-text, #F0EDE6);
-  border-color: var(--color-text, #F0EDE6);
-}
-
-.sphere-filter__chip--civic.is-active {
-  color: var(--color-accent, #D0243E);
-  border-color: var(--color-accent, #D0243E);
+  background: var(--color-text);
+  color: var(--color-bg);
+  border-color: var(--color-text);
 }
 
 .sphere-filter__count {
-  font-size: 0.65rem;
-  color: var(--color-muted, #6B6763);
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
 }
 
 .sphere-filter__chip.is-active .sphere-filter__count {

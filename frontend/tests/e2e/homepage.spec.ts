@@ -16,7 +16,7 @@ test.describe('Homepage', () => {
 
   test('status block renders', async ({ page }) => {
     await expect(page.locator('.status-block')).toBeVisible()
-    await expect(page.locator('.status-block__label')).toContainText('status')
+    await expect(page.locator('.status-block__label')).toContainText('Now')
   })
 
   test('status block shows location and employer', async ({ page }) => {

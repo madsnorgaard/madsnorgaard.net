@@ -2,6 +2,7 @@
 // Includes image entries for Google Image indexing
 import { defineSitemapEventHandler } from '#imports'
 import { isChangelogTag } from '~/utils/changelog'
+import { titleSlug } from '~/utils/title-slug'
 
 interface SitemapImage {
   loc: string
@@ -40,8 +41,7 @@ export default defineSitemapEventHandler(async (event) => {
         return isChangelogTag(term?.attributes?.name)
       })
       if (isChangelog) continue
-      const alias = node.attributes?.path?.alias
-      const slug = alias?.replace(/^\/(blog|article)\//, '') || node.id
+      const slug = titleSlug(node.attributes?.title ?? '') || node.id
       const images: SitemapImage[] = []
       const imageRef = node.relationships?.field_image?.data
       if (imageRef) {
@@ -62,7 +62,7 @@ export default defineSitemapEventHandler(async (event) => {
 
   // Photography projects from WP (with featured images)
   try {
-    const projData = await $fetch<any[]>(
+    const projData = await wpFetch<any[]>(
       `${photoBase}/wp-json/wp/v2/project?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
     )
     for (const post of projData ?? []) {
@@ -72,7 +72,7 @@ export default defineSitemapEventHandler(async (event) => {
         images.push({ loc: media.source_url, title: decodeEntities(post.title?.rendered ?? '') })
       }
       urls.push({
-        loc: `/proj/${post.slug}`,
+        loc: `/photography/${titleSlug(decodeEntities(post.title?.rendered ?? '')) || post.slug}`,
         lastmod: post.modified,
         changefreq: 'monthly',
         priority: 0.7,
@@ -82,23 +82,19 @@ export default defineSitemapEventHandler(async (event) => {
   }
   catch { /* WP unavailable */ }
 
-  // Photo stories from WP (with featured images)
+  // One-picture stories: WP posts, one photograph each
   try {
-    const storyData = await $fetch<any[]>(
-      `${photoBase}/wp-json/wp/v2/stories?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
+    const posts = await wpFetch<any[]>(
+      `${photoBase}/wp-json/wp/v2/posts?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
     )
-    for (const post of storyData ?? []) {
+    for (const post of posts ?? []) {
       const media = post._embedded?.['wp:featuredmedia']?.[0]
-      const images: SitemapImage[] = []
-      if (media?.source_url) {
-        images.push({ loc: media.source_url, title: decodeEntities(post.title?.rendered ?? '') })
-      }
       urls.push({
-        loc: `/stories/${post.slug}`,
+        loc: `/one-picture-stories/${storySlug(post)}`,
         lastmod: post.modified,
-        changefreq: 'monthly',
+        changefreq: 'yearly',
         priority: 0.6,
-        ...(images.length && { images }),
+        ...(media?.source_url && { images: [{ loc: media.source_url, title: decodeEntities(post.title?.rendered ?? '') }] }),
       })
     }
   }
@@ -106,7 +102,7 @@ export default defineSitemapEventHandler(async (event) => {
 
   // Photo archive items from WP (with featured images)
   try {
-    const photoData = await $fetch<any[]>(
+    const photoData = await wpFetch<any[]>(
       `${photoBase}/wp-json/wp/v2/photos?per_page=100&status=publish&_embed=wp:featuredmedia&_fields=slug,modified,title,_links,_embedded`,
     )
     for (const post of photoData ?? []) {

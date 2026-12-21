@@ -5,8 +5,8 @@ test.describe('StatusBlock', () => {
     await page.goto('/')
   })
 
-  test('renders STATUS label', async ({ page }) => {
-    await expect(page.locator('.status-block__label')).toContainText('status')
+  test('renders Now label', async ({ page }) => {
+    await expect(page.locator('.status-block__label')).toContainText('Now')
   })
 
   test('shows location row', async ({ page }) => {

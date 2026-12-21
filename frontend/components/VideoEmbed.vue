@@ -160,8 +160,7 @@ function play() {
   gap: 0.5rem;
   padding: 0.35rem 0.6rem;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
+  font-size: 0.75rem;
   line-height: 1.3;
   text-align: left;
   color: var(--color-text);
@@ -185,8 +184,6 @@ function play() {
   height: 0.42rem;
   border-radius: 50%;
   background: var(--color-accent);
-  box-shadow: 0 0 0 0 rgba(208, 36, 62, 0.55);
-  animation: video-embed-pulse 2.4s ease-out infinite;
 }
 
 .video-embed__play {
@@ -258,8 +255,7 @@ function play() {
   bottom: 0.85rem;
   padding: 0.3rem 0.55rem;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
+  font-size: 0.75rem;
   color: var(--color-text);
   background: rgba(14, 14, 14, 0.72);
   border: 1px solid rgba(208, 36, 62, 0.5);

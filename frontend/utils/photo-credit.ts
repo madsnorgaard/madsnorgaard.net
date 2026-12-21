@@ -2,7 +2,7 @@
 // Google Images reads creator, creditText and copyrightNotice for its image
 // metadata panel, and the bare name is shared with a fashion brand, so every
 // photo carries the person with a link back to the site-level Person node.
-// Used by pages/proj/[slug].vue and pages/archive/[slug].vue.
+// Used by pages/photography/[slug].vue and pages/archive/[slug].vue.
 
 export const PHOTOGRAPHER = {
   '@type': 'Person',

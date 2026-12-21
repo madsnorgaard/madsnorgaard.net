@@ -1,5 +1,7 @@
 // GET /api/wp/posts/:slug
-// Returns a single WP standard post by slug with featured image and taxonomy terms.
+// Returns a single one-picture story with featured image and taxonomy terms.
+// The slug is the title slug the site links to; the WP slug of older links
+// also resolves, and the response's `slug` says which URL is canonical.
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug') ?? ''
@@ -11,11 +13,18 @@ export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   const base = config.photoSiteUrl
 
+  const wpSlug = await resolveStorySlug(base, slug)
+  if (wpSlug === undefined) throw wpUnavailable()
+  if (!wpSlug) {
+    throw createError({ statusCode: 404, statusMessage: 'Post not found' })
+  }
+
   const posts = await wpFetch<any[]>(
-    `${base}/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}&_embed=wp:featuredmedia,wp:term&status=publish`
+    `${base}/wp-json/wp/v2/posts?slug=${encodeURIComponent(wpSlug)}&_embed=wp:featuredmedia,wp:term&status=publish`
   )
 
-  const post = posts?.[0]
+  if (!Array.isArray(posts)) throw wpUnavailable()
+  const post = posts[0]
   if (!post) {
     throw createError({ statusCode: 404, statusMessage: 'Post not found' })
   }
@@ -25,10 +34,12 @@ export default defineEventHandler(async (event) => {
   return {
     id: post.id,
     title: decodeEntities(post.title?.rendered ?? ''),
-    slug: post.slug ?? '',
+    slug: storySlug(post),
+    wpSlug: post.slug ?? '',
     date: post.date ?? '',
     content: await hydrateGalleryImages(post.content?.rendered ?? '', base),
     excerpt: stripTags(post.excerpt?.rendered ?? ''),
+    summary: summarise(post.excerpt?.rendered || post.content?.rendered || '', 155),
     featuredImage: extractFeaturedImage(media),
     categories: extractTermGroup(post, 'category'),
     tags: extractTermGroup(post, 'post_tag'),

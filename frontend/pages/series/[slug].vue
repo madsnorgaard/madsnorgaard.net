@@ -7,7 +7,7 @@
 
     <!-- Stories in this series -->
     <section v-if="data.stories?.length" style="margin-bottom: 3rem;">
-      <h2 class="text-mono" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted); margin-bottom: 1rem;">
+      <h2 class="text-mono" style="font-size: 0.75rem; color: var(--color-muted); margin-bottom: 1rem;">
         Stories
       </h2>
       <div class="stories-list">
@@ -27,7 +27,7 @@
 
     <!-- Photos in this series -->
     <section v-if="data.photos?.length">
-      <h2 class="text-mono" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted); margin-bottom: 1rem;">
+      <h2 class="text-mono" style="font-size: 0.75rem; color: var(--color-muted); margin-bottom: 1rem;">
         Photos
       </h2>
       <div class="photo-grid">
@@ -54,7 +54,7 @@
     </section>
 
     <div style="padding: 2rem 0;">
-      <NuxtLink to="/archive" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
+      <NuxtLink to="/photography" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
         Back to archive
       </NuxtLink>
     </div>
@@ -174,13 +174,13 @@ useHead({
 
 .photo-grid__number {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--color-accent);
+  font-size: 0.75rem;
+  color: rgba(244, 241, 234, 0.75);
 }
 
 .photo-grid__title {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--color-text);
+  color: #F4F1EA;
 }
 </style>

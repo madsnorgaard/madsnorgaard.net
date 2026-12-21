@@ -3,7 +3,7 @@
     <Transition name="lightbox">
       <div
         v-if="active"
-        class="lightbox"
+        class="lightbox theme-dark"
         role="dialog"
         aria-modal="true"
         aria-label="Photo viewer"
@@ -55,8 +55,11 @@
               <span class="lightbox__counter-sep">/</span>
               <span class="lightbox__counter-total">{{ pad(images.length) }}</span>
             </span>
-            <span v-if="dimensions" class="lightbox__dimensions">{{ dimensions }}</span>
-            <span v-if="showFilename && filename" class="lightbox__filename">{{ filename }}</span>
+            <span v-if="current?.meta" class="lightbox__meta">{{ current.meta }}</span>
+            <template v-else>
+              <span v-if="dimensions" class="lightbox__dimensions">{{ dimensions }}</span>
+              <span v-if="showFilename && filename" class="lightbox__filename">{{ filename }}</span>
+            </template>
 
             <!-- Optional slot for actions (likes / share / takedown). The wall
                  page fills this; the project page leaves it empty. -->
@@ -76,7 +79,7 @@
 
 <script setup lang="ts">
 // Shared lightbox overlay: CRT-noise backdrop, mono HUD, keyboard nav, body
-// scroll-lock. Extracted from pages/proj/[slug].vue so both the documentary
+// scroll-lock. Extracted from pages/photography/[slug].vue so both the documentary
 // project galleries and the event-photo wall share one implementation.
 
 export interface LightboxImage {
@@ -87,6 +90,8 @@ export interface LightboxImage {
   width?: string | number | null
   height?: string | number | null
   id?: number
+  /** Capture details shown in the HUD in place of the file name. */
+  meta?: string
 }
 
 const props = withDefaults(defineProps<{
@@ -320,7 +325,6 @@ onUnmounted(() => {
 .lightbox__reel {
   color: var(--color-accent);
   font-weight: 500;
-  letter-spacing: 0.12em;
   animation: reel-pulse 2s ease-in-out infinite;
 }
 
@@ -337,9 +341,8 @@ onUnmounted(() => {
   padding: 0.75rem 0.25rem;
   margin-top: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  letter-spacing: 0.04em;
   width: 100%;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -373,6 +376,14 @@ onUnmounted(() => {
 .lightbox__dimensions::after {
   content: ']';
   color: var(--color-border);
+}
+
+.lightbox__meta {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lightbox__filename {
@@ -443,10 +454,8 @@ onUnmounted(() => {
 
 .lightbox__close-key {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
 }
 
 .lightbox__close:hover .lightbox__close-key {
@@ -495,7 +504,7 @@ onUnmounted(() => {
     flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.5rem;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   .lightbox__actions {

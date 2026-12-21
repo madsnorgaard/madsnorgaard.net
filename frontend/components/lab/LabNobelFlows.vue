@@ -115,7 +115,7 @@
 
     <p v-if="headline" class="nf__headline">{{ headline }}</p>
 
-    <div class="nf__table-wrap">
+    <div class="nf__table-wrap" tabindex="0" role="region" aria-label="Laureates in this selection">
       <table v-if="!isAll" class="nf__table">
         <thead>
           <tr>
@@ -679,8 +679,7 @@ const mapLabel = computed(() =>
   font-size: 2rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  color: var(--lab-gold);
-  text-shadow: 0 0 12px rgba(232, 194, 106, 0.45);
+  color: #7A5C14;
 }
 .nf__stats dd.nf__note {
   font-family: var(--font-mono);
@@ -692,7 +691,7 @@ const mapLabel = computed(() =>
 .nf__headline {
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 3vw, 1.6rem);
-  font-weight: 700;
+  font-weight: 400;
   margin: 2rem 0 0;
   max-width: 720px;
 }

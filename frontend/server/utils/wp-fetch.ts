@@ -6,37 +6,65 @@
  * utilities are server-only.
  */
 
+interface WpResponse {
+  data: unknown
+  total: number
+  totalPages: number
+}
+
 /**
- * Fetch JSON from the WordPress REST API.
+ * GET a WP REST URL. Resolves to null on any failure: a 4xx/5xx body (rate
+ * limit, WAF page) is still JSON-ish, and treating it as data would poison
+ * every consumer downstream.
  *
- * Handles a common quirk where WP prepends PHP warnings/notices
- * (e.g. DDEV + ACF deprecation notices) before the JSON body.
- * Extracts the first JSON array or object from the response text.
- *
- * Includes the X-Internal-Token header when configured, to bypass
- * the per-IP rate limit for server-to-server calls.
+ * Handles a common quirk where WP prepends PHP warnings/notices before the
+ * JSON body, and sends X-Internal-Token when configured to bypass the
+ * per-IP rate limit for server-to-server calls.
  */
-export async function wpFetch<T>(url: string): Promise<T | null> {
+async function fetchWp(url: string): Promise<WpResponse | null> {
   try {
     const headers: Record<string, string> = { Accept: 'application/json' }
-
-    // Internal token for rate limit bypass (set in both WP and Nuxt env).
     const token = process.env.PHOTO_API_INTERNAL_TOKEN || ''
     if (token) {
       headers['X-Internal-Token'] = token
     }
 
     const resp = await fetch(url, { headers })
-    // A 4xx/5xx body (rate limit, WAF page) is still JSON-ish — treating it
-    // as data poisons downstream consumers (and SWR caches). Fail to null.
     if (!resp.ok) return null
     const text = await resp.text()
     const start = text.search(/[\[{]/)
     if (start === -1) return null
-    return JSON.parse(text.slice(start)) as T
+    return {
+      data: JSON.parse(text.slice(start)),
+      total: Number(resp.headers.get('X-WP-Total') ?? 0),
+      totalPages: Number(resp.headers.get('X-WP-TotalPages') ?? 0),
+    }
   } catch {
     return null
   }
+}
+
+/**
+ * Upstream responses are cached per URL and served stale while a fresh copy
+ * loads. Failures are never stored, so a WP outage or rate limit keeps
+ * serving the last good answer instead of caching an empty one; the API
+ * routes on top stay uncached and are cheap to recompute.
+ */
+const cachedWp = defineCachedFunction(fetchWp, {
+  name: 'wp-upstream',
+  maxAge: 120,
+  swr: true,
+  validate: (entry: { value?: WpResponse | null }) => !!entry.value,
+})
+
+interface WpFetchOptions {
+  /** Live data (event wall reactions, notes) must not be served stale. */
+  fresh?: boolean
+}
+
+export async function wpFetch<T>(url: string, opts: WpFetchOptions = {}): Promise<T | null> {
+  const resp = opts.fresh ? await fetchWp(url) : await cachedWp(url)
+  return (resp?.data ?? null) as T | null
 }
 
 /**
@@ -44,29 +72,12 @@ export async function wpFetch<T>(url: string): Promise<T | null> {
  * WP REST API pagination headers.
  */
 export async function wpFetchWithHeaders<T>(
-  url: string
+  url: string,
+  opts: WpFetchOptions = {},
 ): Promise<{ data: T | null; total: number; totalPages: number }> {
-  try {
-    const headers: Record<string, string> = { Accept: 'application/json' }
-
-    const token = process.env.PHOTO_API_INTERNAL_TOKEN || ''
-    if (token) {
-      headers['X-Internal-Token'] = token
-    }
-
-    const resp = await fetch(url, { headers })
-    if (!resp.ok) return { data: null, total: 0, totalPages: 0 }
-    const total = Number(resp.headers.get('X-WP-Total') ?? 0)
-    const totalPages = Number(resp.headers.get('X-WP-TotalPages') ?? 0)
-
-    const text = await resp.text()
-    const start = text.search(/[\[{]/)
-    if (start === -1) return { data: null, total, totalPages }
-    const data = JSON.parse(text.slice(start)) as T
-    return { data, total, totalPages }
-  } catch {
-    return { data: null, total: 0, totalPages: 0 }
-  }
+  const resp = opts.fresh ? await fetchWp(url) : await cachedWp(url)
+  if (!resp) return { data: null, total: 0, totalPages: 0 }
+  return { data: resp.data as T, total: resp.total, totalPages: resp.totalPages }
 }
 
 /**
@@ -214,4 +225,9 @@ export function clampInt(value: unknown, min: number, max: number, fallback: num
   const n = Number(value)
   if (!Number.isFinite(n)) return fallback
   return Math.max(min, Math.min(max, Math.floor(n)))
+}
+
+/** For a WP call that failed, as opposed to one that found nothing. */
+export function wpUnavailable() {
+  return createError({ statusCode: 502, statusMessage: 'Photo archive unavailable' })
 }

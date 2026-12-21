@@ -21,11 +21,11 @@ test.describe('Lab index', () => {
     await expect(items).toHaveCount(5)
     const hrefs = await items.evaluateAll((els) => els.map((a) => a.getAttribute('href')))
     expect(hrefs).toEqual([
-      '/lab/fourier-south-africa',
-      '/lab/fourier-denmark',
-      '/lab/coastline-paradox',
-      '/lab/nobel-lines',
-      '/lab/draw',
+      '/lab/south-africa-drawn-by-circles',
+      '/lab/denmark-needs-fifteen-machines',
+      '/lab/how-long-is-denmark',
+      '/lab/born-here-won-there',
+      '/lab/draw-it-then-let-the-circles-draw-it',
     ])
   })
 
@@ -43,7 +43,7 @@ test.describe('Lab index', () => {
 
 test.describe('Fourier: South Africa', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/lab/fourier-south-africa')
+    await page.goto('/lab/south-africa-drawn-by-circles')
     // Hydration + a 50 KB fetch + a 1400-point DFT: slow on a cold dev server with parallel workers.
     await expect(page.locator('.epi__canvas')).toBeVisible({ timeout: 20_000 })
     await expect(statValue(page, 'South Africa RMS error')).not.toHaveText('-', { timeout: 10_000 })
@@ -107,7 +107,7 @@ test.describe('Fourier: South Africa', () => {
 
 test.describe('Fourier: Denmark', () => {
   test('draws fifteen landmasses and rolls the small ones up', async ({ page }) => {
-    await page.goto('/lab/fourier-denmark')
+    await page.goto('/lab/denmark-needs-fifteen-machines')
     await expect(page.locator('.epi__canvas')).toBeVisible({ timeout: 20_000 })
     await expect(page.locator('.lab__intro')).toContainText('15 separate chains')
     await expect(page.getByText(/This map knows Jutland, Zealand, Funen.*and Anholt\./)).toBeVisible()
@@ -119,7 +119,7 @@ test.describe('Fourier: Denmark', () => {
 
 test.describe('Coastline paradox', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/lab/coastline-paradox')
+    await page.goto('/lab/how-long-is-denmark')
     await expect(page.locator('.coast__map')).toHaveCount(2)
   })
 
@@ -172,7 +172,7 @@ test.describe('Nobel lines', () => {
   })
 
   test('opens on South Africa with arcs, home dots and a where-the-lines-go headline', async ({ page }) => {
-    await page.goto('/lab/nobel-lines')
+    await page.goto('/lab/born-here-won-there')
     await expect(statValue(page, 'Born in South Africa')).toHaveText('10')
     await expect(statValue(page, 'Won at home')).toHaveText('6')
     await expect(statValue(page, 'Won from abroad')).toHaveText('4')
@@ -185,7 +185,7 @@ test.describe('Nobel lines', () => {
   })
 
   test('switches to Denmark via the chip', async ({ page }) => {
-    await page.goto('/lab/nobel-lines')
+    await page.goto('/lab/born-here-won-there')
     await page.getByRole('button', { name: 'Denmark' }).click()
     await expect(page.getByRole('button', { name: 'Denmark' })).toHaveAttribute('aria-pressed', 'true')
     await expect(statValue(page, 'Born in Denmark')).toHaveText(/^\d+$/)
@@ -196,7 +196,7 @@ test.describe('Nobel lines', () => {
   })
 
   test('Everyone shows one arc per route and a flows table', async ({ page }) => {
-    await page.goto('/lab/nobel-lines')
+    await page.goto('/lab/born-here-won-there')
     await page.getByRole('button', { name: 'Everyone' }).click()
     await expect(statValue(page, 'Prizes to people')).toHaveText(String(nobelFixture.rows.length))
     await expect(page.locator('.nf__table thead')).toContainText('Prizes')
@@ -206,7 +206,7 @@ test.describe('Nobel lines', () => {
   })
 
   test('a busy country gets one arc per route, count labels and a compact dot cluster', async ({ page }) => {
-    await page.goto('/lab/nobel-lines')
+    await page.goto('/lab/born-here-won-there')
     await page.locator('.nf__select select').selectOption('United States of America')
     const usa = nobelFixture.rows.filter((r) => r.born === 'USA' || r.won === 'USA')
     const routes = new Set(usa.filter((r) => r.won && r.born !== r.won).map((r) => `${r.born}|${r.won}`))
@@ -223,7 +223,7 @@ test.describe('Nobel lines', () => {
   })
 
   test('Luthuli is explained and findable under Zimbabwe', async ({ page }) => {
-    await page.goto('/lab/nobel-lines')
+    await page.goto('/lab/born-here-won-there')
     await expect(page.getByText(/Albert Luthuli.*Bulawayo/)).toBeVisible()
     await page.locator('.nf__select select').selectOption('Zimbabwe')
     await expect(page.locator('.nf__table')).toContainText('Lutuli')
@@ -233,12 +233,12 @@ test.describe('Nobel lines', () => {
   test('the old brain-drain URL redirects to the new one', async ({ page }) => {
     const res = await page.goto('/lab/nobel-brain-drain?country=Denmark')
     expect(res?.request().redirectedFrom()?.url()).toContain('/lab/nobel-brain-drain')
-    expect(page.url()).toContain('/lab/nobel-lines')
+    expect(page.url()).toContain('/lab/born-here-won-there')
   })
 
   test('shows a friendly message when the Nobel API is down', async ({ page }) => {
     await page.route('**/api/lab/nobel', (route) => route.fulfill({ status: 502, json: { statusMessage: 'nope' } }))
-    await page.goto('/lab/nobel-lines')
+    await page.goto('/lab/born-here-won-there')
     await expect(page.locator('.lab-error')).toContainText('did not answer')
     await expect(page.locator('.nf')).toHaveCount(0)
   })

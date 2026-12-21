@@ -2,14 +2,8 @@
   <div ref="termEl" class="terminal"
        :class="[{ 'terminal--glitch': glitching }, glitching ? `terminal--glitch-${glitchLevel}` : '']"
        @click="focusInput">
-    <!-- Arc Raiders–inspired spectrum stripe -->
-    <div class="terminal__spectrum" aria-hidden="true" />
-
     <!-- Title bar -->
     <div class="terminal__bar">
-      <span class="terminal__dot terminal__dot--red" />
-      <span class="terminal__dot terminal__dot--yellow" />
-      <span class="terminal__dot terminal__dot--green" />
       <span class="terminal__label">visitor@madsnorgaard.net: bash</span>
       <span v-if="achievementCount > 0" class="terminal__found-badge">{{ achievementCount }} / {{ ACHIEVEMENT_DEFS.length }}</span>
     </div>
@@ -551,7 +545,7 @@ Volunteer
     case 'contact':
       return `<pre>Email   mads@madsnorgaard.net
 GitHub  github.com/madsnorgaard
-CV      madsnorgaard.net/cv
+CV      madsnorgaard.net/curriculum-vitae
 
 ──────────────────────────────────
 I'm available for new work.
@@ -774,7 +768,7 @@ Education
   Still learning.
 
 ──────────────────────────────────
-Full version: madsnorgaard.net/cv</pre>`
+Full version: madsnorgaard.net/curriculum-vitae</pre>`
       }
       return `<pre>cat: ${escapeHtml(arg)}: No such file or directory</pre>`
 
@@ -1109,8 +1103,9 @@ onUnmounted(() => {
 
 <style scoped>
 .terminal {
-  background: #0E0E0E;
-  border: 1px solid #2A2A2A;
+  background: #141311;
+  border: 1px solid #141311;
+  border-radius: 8px;
   font-family: var(--font-mono, 'IBM Plex Mono', monospace);
   font-size: 0.875rem;
   color: #F0EDE6;
@@ -1119,53 +1114,13 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  position: relative; /* needed for spectrum + scanlines */
-}
-
-/* ── Arc Raiders–style spectrum stripe ──────────────────────────────── */
-
-.terminal__spectrum {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: linear-gradient(
-    to bottom,
-    #ff2020 0%,
-    #ff6600 18%,
-    #ffcc00 34%,
-    #00cc44 50%,
-    #0099ff 66%,
-    #7733cc 82%,
-    #ff0066 100%
-  );
-  opacity: 0.5;
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* ── CRT scanline overlay ────────────────────────────────────────────── */
-
-.terminal::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 2px,
-    rgba(0, 0, 0, 0.055) 2px,
-    rgba(0, 0, 0, 0.055) 4px
-  );
-  pointer-events: none;
-  z-index: 10;
+  position: relative;
 }
 
 /* ── Title bar ───────────────────────────────────────────────────────── */
 
 .terminal__bar {
-  background: #1A1A1A;
+  background: #1C1A18;
   padding: 0.6rem 1rem;
   display: flex;
   align-items: center;
@@ -1174,30 +1129,16 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-.terminal__dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-.terminal__dot--red    { background: #FF5F57; }
-.terminal__dot--yellow { background: #FEBC2E; }
-.terminal__dot--green  { background: #28C840; }
-
 .terminal__label {
-  margin-left: 0.5rem;
   font-size: 0.75rem;
-  color: #6B6763;
+  color: #A39C91;
   flex: 1;
 }
 
 .terminal__found-badge {
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(208, 36, 62, 0.7);
-  border: 1px solid rgba(208, 36, 62, 0.3);
-  padding: 0.1em 0.5em;
-  border-radius: 2px;
+  font-size: 0.75rem;
+  color: #8A847A;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Boot sequence ───────────────────────────────────────────────────── */
@@ -1331,17 +1272,6 @@ onUnmounted(() => {
   100% { clip-path: none;               transform: none;                }
 }
 
-@keyframes spectrum-strobe {
-  0%   { opacity: 0.5; width: 3px; }
-  10%  { opacity: 1;   width: 8px; }
-  20%  { opacity: 0.1; width: 3px; }
-  35%  { opacity: 1;   width: 12px; }
-  50%  { opacity: 0.3; width: 3px; }
-  65%  { opacity: 0.9; width: 6px; }
-  80%  { opacity: 0.4; width: 3px; }
-  100% { opacity: 0.5; width: 3px; }
-}
-
 /* ── Level 1 — mild (first contact) ─────────────────────────────────── */
 
 .terminal--glitch-1 {
@@ -1361,10 +1291,6 @@ onUnmounted(() => {
   animation: glitch-clip 0.14s steps(1) 4;
   text-shadow: 1px 0 rgba(255, 0, 64, 0.55), -1px 0 rgba(0, 255, 255, 0.45);
 }
-.terminal--glitch-1 .terminal__spectrum {
-  animation: spectrum-strobe 0.9s steps(1) forwards;
-}
-
 /* ── Level 2 — medium (signal traced) ───────────────────────────────── */
 
 .terminal--glitch-2 {
@@ -1386,10 +1312,6 @@ onUnmounted(() => {
   animation: glitch-clip 0.15s steps(1) 6;
   text-shadow: 2px 0 rgba(255, 0, 64, 0.75), -2px 0 rgba(0, 255, 255, 0.65);
 }
-.terminal--glitch-2 .terminal__spectrum {
-  animation: spectrum-strobe 1.4s steps(1) forwards;
-}
-
 /* ── Level 3 — intense (source located) ─────────────────────────────── */
 
 .terminal--glitch-3 {
@@ -1416,10 +1338,6 @@ onUnmounted(() => {
   text-shadow: 3px 0 rgba(255, 0, 64, 0.9), -3px 0 rgba(0, 255, 255, 0.8),
                0 2px rgba(255, 220, 0, 0.25);
 }
-.terminal--glitch-3 .terminal__spectrum {
-  animation: spectrum-strobe 2.1s steps(1) forwards;
-}
-
 /* ── Level 4 — maximum (quest complete) ─────────────────────────────── */
 
 .terminal--glitch-4 {
@@ -1452,11 +1370,6 @@ onUnmounted(() => {
   text-shadow: 4px 0 rgba(255, 0, 64, 1), -4px 0 rgba(0, 255, 255, 0.95),
                0 3px rgba(255, 220, 0, 0.4), 0 -3px rgba(180, 0, 255, 0.35);
 }
-.terminal--glitch-4 .terminal__spectrum {
-  animation: spectrum-strobe 4s steps(1) forwards;
-  filter: brightness(3) saturate(2);
-}
-
 /* ── Ghost bleed-through ─────────────────────────────────────────────── */
 
 .terminal__ghost-line {

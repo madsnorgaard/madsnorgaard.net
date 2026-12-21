@@ -1,165 +1,28 @@
 // GET /og-image.png
-// Renders the terminal-style OG image using Satori + resvg.
+// The site's default share card: name, what Mads does and current
+// availability, beside a photograph from the archive.
 // Query: ?availability=busy&note=On+vacation
 
-import satori from 'satori'
-import { Resvg } from '@resvg/resvg-js'
-import { loadOgFonts } from '../utils/og-fonts'
-
-const C = {
-  bg:     '#0A0908',
-  text:   '#F0EDE6',
-  muted:  '#6B6763',
-  accent: '#C41E3A',
-  border: '#1E1C1A',
-  green:  '#28C840',
-  yellow: '#FEBC2E',
-  red:    '#FF5F57',
+const AVAILABILITY: Record<string, string> = {
+  'available': 'Available for work',
+  'busy': 'Busy',
+  'not-available': 'Not available',
 }
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const availability = (query.availability as string) || 'available'
-  const note = (query.note as string) || undefined
+  const availability = String(query.availability || 'available')
+  const note = query.note ? String(query.note).slice(0, 60) : ''
+  const status = AVAILABILITY[availability] ?? AVAILABILITY.available
 
-  const statusLabel =
-    availability === 'busy'         ? (note ?? 'busy')
-    : availability === 'not-available' ? 'not available'
-    : 'available'
+  const essays = await event.$fetch<any>('/api/wp/projects', { query: { per_page: 3 } }).catch(() => null)
+  const cover = essays?.projects?.find((e: any) => e.featuredImage?.src)?.featuredImage?.src ?? null
 
-  const dotColor =
-    availability === 'busy'         ? C.yellow
-    : availability === 'not-available' ? C.red
-    : C.green
-
-  const { regular: fontRegular, bold: fontBold } = await loadOgFonts()
-
-  const divider = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'
-
-  const svg = await satori(
-    {
-      type: 'div',
-      props: {
-        style: {
-          display: 'flex',
-          width: '1200px',
-          height: '630px',
-          background: C.bg,
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontFamily: '"IBM Plex Mono", monospace',
-        },
-        children: [
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                flexDirection: 'column',
-                border: `1px solid ${C.border}`,
-                padding: '60px 70px',
-                width: '1060px',
-              },
-              children: [
-                // Name
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      fontSize: 72,
-                      fontWeight: 700,
-                      color: C.text,
-                      letterSpacing: '3px',
-                      marginBottom: '32px',
-                      lineHeight: 1,
-                    },
-                    children: 'MADS NØRGAARD',
-                  },
-                },
-                // Top divider
-                {
-                  type: 'div',
-                  props: {
-                    style: { display: 'flex', color: C.accent, fontSize: 18, marginBottom: '28px' },
-                    children: divider,
-                  },
-                },
-                // Rows
-                {
-                  type: 'div',
-                  props: {
-                    style: { display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '28px' },
-                    children: [
-                      row('role',     'Senior Developer + DevOps', C),
-                      row('location', 'Skanderborg, Denmark', C),
-                      statusRow(dotColor, statusLabel, C),
-                    ],
-                  },
-                },
-                // Bottom divider
-                {
-                  type: 'div',
-                  props: {
-                    style: { display: 'flex', color: C.accent, fontSize: 18, marginBottom: '28px' },
-                    children: divider,
-                  },
-                },
-                // URL
-                {
-                  type: 'div',
-                  props: {
-                    style: { display: 'flex', color: C.accent, fontSize: 28, letterSpacing: '1px' },
-                    children: 'madsnorgaard.net',
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      width: 1200,
-      height: 630,
-      fonts: [
-        { name: 'IBM Plex Mono', data: fontRegular, weight: 400, style: 'normal' },
-        { name: 'IBM Plex Mono', data: fontBold,    weight: 700, style: 'normal' },
-      ],
-    },
-  )
-
-  const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } })
-  const png = resvg.render().asPng()
-
-  setHeader(event, 'Content-Type', 'image/png')
-  setHeader(event, 'Cache-Control', 'public, max-age=3600')
-  return png
+  return sendShareCard(event, {
+    eyebrow: note ? `${status} · ${note}` : `${status} · Skanderborg, Denmark`,
+    title: 'Developer and documentary photographer',
+    imageUrl: cover,
+    theme: 'paper',
+    format: 'png-small',
+  })
 })
-
-function row(label: string, value: string, C: Record<string, string>) {
-  return {
-    type: 'div',
-    props: {
-      style: { display: 'flex', alignItems: 'center' },
-      children: [
-        { type: 'span', props: { style: { display: 'flex', color: C.muted, fontSize: 24, width: '200px' }, children: label } },
-        { type: 'span', props: { style: { display: 'flex', color: C.text,  fontSize: 24 },         children: value } },
-      ],
-    },
-  }
-}
-
-function statusRow(dotColor: string, label: string, C: Record<string, string>) {
-  return {
-    type: 'div',
-    props: {
-      style: { display: 'flex', alignItems: 'center' },
-      children: [
-        { type: 'span', props: { style: { display: 'flex', color: C.muted,   fontSize: 24, width: '200px' }, children: 'status' } },
-        { type: 'span', props: { style: { display: 'flex', color: dotColor,  fontSize: 18, marginRight: '10px' }, children: '●' } },
-        { type: 'span', props: { style: { display: 'flex', color: C.text,    fontSize: 24 }, children: label } },
-      ],
-    },
-  }
-}

@@ -3,15 +3,9 @@
     class="post-card-flip"
     :class="{ 'is-flipped': flipped }"
     @click="flipped = !flipped"
-    @keydown.enter="flipped = !flipped"
-    @keydown.space.prevent="flipped = !flipped"
-    tabindex="0"
-    role="button"
-    :aria-label="`${post.title}: click to read`"
-    :aria-expanded="flipped"
   >
     <!-- Front face -->
-    <div class="post-card-flip__face post-card-flip__front">
+    <div ref="front" class="post-card-flip__face post-card-flip__front" :inert="flipped">
       <div class="post-card-flip__image">
         <WpImage
           v-if="post.featuredImage?.src"
@@ -23,12 +17,17 @@
       <div class="post-card-flip__body">
         <time class="post-card-flip__date">{{ formatDate(post.date) }}</time>
         <h3 class="post-card-flip__title">{{ post.title }}</h3>
-        <span class="post-card-flip__hint">click to read</span>
+        <button
+          type="button"
+          class="post-card-flip__hint"
+          :aria-expanded="flipped"
+          @click.stop="flip(true)"
+        >Show the story<span class="visually-hidden">: {{ post.title }}</span></button>
       </div>
     </div>
 
     <!-- Back face -->
-    <div class="post-card-flip__face post-card-flip__back">
+    <div ref="back" class="post-card-flip__face post-card-flip__back" :inert="!flipped">
       <div class="post-card-flip__back-body">
         <h3 class="post-card-flip__title">{{ post.title }}</h3>
         <p class="post-card-flip__excerpt">{{ post.excerpt }}</p>
@@ -44,11 +43,14 @@
             class="post-card-flip__term post-card-flip__term--tag"
           >{{ tag.name }}</span>
         </div>
-        <NuxtLink
-          :to="`/post/${post.slug}`"
-          class="post-card-flip__link"
-          @click.stop
-        >Read →</NuxtLink>
+        <div class="post-card-flip__actions">
+          <NuxtLink
+            :to="`/one-picture-stories/${post.slug}`"
+            class="post-card-flip__link"
+            @click.stop
+          >Read →</NuxtLink>
+          <button type="button" class="post-card-flip__back-btn" @click.stop="flip(false)">Back to the picture</button>
+        </div>
       </div>
     </div>
   </div>
@@ -71,6 +73,15 @@ defineProps<{
 }>()
 
 const flipped = ref(false)
+const front = ref<HTMLElement | null>(null)
+const back = ref<HTMLElement | null>(null)
+
+async function flip(open: boolean) {
+  flipped.value = open
+  await nextTick()
+  const target = open ? back.value?.querySelector('.post-card-flip__link') : front.value?.querySelector('.post-card-flip__hint')
+  ;(target as HTMLElement | null | undefined)?.focus()
+}
 
 function formatDate(dateString: string) {
   if (!dateString) return ''
@@ -140,16 +151,14 @@ function formatDate(dateString: string) {
 
 .post-card-flip__date {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .post-card-flip__title {
   font-family: var(--font-display);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 500;
   margin: 0;
   line-height: 1.25;
   color: var(--color-text);
@@ -161,11 +170,20 @@ function formatDate(dateString: string) {
 
 .post-card-flip__hint {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: #6C6864;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  color: var(--color-muted);
   margin-top: auto;
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.post-card-flip__hint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 /* Back */
@@ -198,12 +216,10 @@ function formatDate(dateString: string) {
 
 .post-card-flip__term {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   padding: 0.15em 0.5em;
-  background: rgba(196, 30, 58, 0.1);
+  background: var(--color-accent-dim);
   color: var(--color-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .post-card-flip__term--tag {
@@ -212,12 +228,33 @@ function formatDate(dateString: string) {
   color: var(--color-muted);
 }
 
-.post-card-flip__link {
+.post-card-flip__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.post-card-flip__link,
+.post-card-flip__back-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--color-accent);
   text-decoration: none;
-  align-self: flex-start;
+}
+
+.post-card-flip__link {
+  color: var(--color-accent);
+}
+
+.post-card-flip__back-btn {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-muted);
+  cursor: pointer;
 }
 
 .post-card-flip__link:hover {

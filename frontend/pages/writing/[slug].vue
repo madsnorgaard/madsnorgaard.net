@@ -1,25 +1,21 @@
 <template>
   <div>
+    <div class="reading-progress" aria-hidden="true" />
     <div class="container container--reading" style="padding-top: 4rem; padding-bottom: 4rem;">
-      <!-- Back link -->
-      <NuxtLink to="/writing" class="text-mono text-mono--sm" style="color: var(--color-muted); display: block; margin-bottom: 2rem;">
-        ← All writing
-      </NuxtLink>
+      <NuxtLink to="/writing" class="post-back enter">All writing</NuxtLink>
 
-      <!-- Post header -->
-      <header style="margin-bottom: 3rem; border-bottom: 1px solid var(--color-border); padding-bottom: 2rem;">
+      <header class="post-head">
         <div v-if="post.series" class="post-header__series">{{ post.series.name }}</div>
 
-        <h1
-          class="text-display"
-          style="font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 1rem;"
-        >{{ post.title }}</h1>
+        <h1 class="post-head__title enter" style="--i: 1">{{ post.title }}</h1>
 
-        <div class="post-header__meta">
+        <p v-if="post.teaser" class="post-head__teaser enter" style="--i: 2">{{ post.teaser }}</p>
+
+        <div class="post-header__meta enter" style="--i: 3">
           <time class="text-mono text-mono--sm" style="color: var(--color-muted);" :datetime="post.date">
             {{ formatDate(post.date) }}
           </time>
-          <span class="post-header__reading-time">· {{ readingTime(post.body) }} min read</span>
+          <span class="post-header__reading-time">{{ readingTime(post.body) }} min read</span>
           <div v-if="post.tags?.length" style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
             <NuxtLink
               v-for="tag in post.tags"
@@ -32,8 +28,17 @@
       </header>
 
       <!-- Featured image from Drupal (field_image), breaks out wider than the text -->
-      <figure v-if="post.coverImage?.url" class="post-hero">
-        <img :src="post.coverImage.url" :alt="post.coverImage.alt || post.title" loading="eager" fetchpriority="high" decoding="async">
+      <figure v-if="post.coverImage?.url" class="post-hero" :style="{ viewTransitionName: `cover-${post.slug}` }">
+        <NuxtPicture
+          :src="post.coverImage.url"
+          :alt="post.coverImage.alt || post.title"
+          :width="post.coverImage.width"
+          :height="post.coverImage.height"
+          format="avif,webp"
+          sizes="xs:100vw lg:1080px"
+          loading="eager"
+          fetchpriority="high"
+        />
       </figure>
 
       <!-- Video from Drupal (field_video), near the top, breaks out to match the hero -->
@@ -45,6 +50,30 @@
       <!-- eslint-disable-next-line vue/no-v-html -->
       <article ref="bodyEl" class="post-body" v-html="post.body" />
     </div>
+
+    <nav v-if="moreReading.length" class="more-reading container" aria-label="More writing">
+      <h2 class="more-reading__title reveal">Keep reading</h2>
+      <ul class="more-reading__list">
+        <li v-for="next in moreReading" :key="next.id" class="more-reading__item reveal">
+          <NuxtLink :to="`/writing/${next.slug}`" class="more-reading__link">
+            <span class="more-reading__cover" :style="{ viewTransitionName: `cover-${next.slug}` }">
+              <NuxtImg
+                v-if="next.coverImage"
+                :src="next.coverImage.url"
+                alt=""
+                width="720"
+                sizes="xs:100vw md:50vw lg:600px"
+                format="webp"
+                loading="lazy"
+              />
+              <span v-else class="more-reading__placeholder">{{ next.title }}</span>
+            </span>
+            <span class="more-reading__meta">{{ formatDate(next.date) }}<template v-if="next.readingMinutes">, {{ next.readingMinutes }} min read</template></span>
+            <span class="more-reading__name">{{ next.title }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </nav>
   </div>
 </template>
 
@@ -59,8 +88,22 @@ const route = useRoute()
 const { data: post, error } = await useFetch<DrupalBlogPost>(`/api/drupal/blog/${route.params.slug}`)
 
 if (error.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Post not found' })
+  throw fetchFailure(error.value, 'Post not found')
 }
+
+if (post.value?.slug && post.value.slug !== route.params.slug) {
+  await navigateTo(`/writing/${post.value.slug}`, { redirectCode: 301, replace: true })
+}
+
+const { data: recent } = await useFetch<any>('/api/drupal/blog', { query: { page: 1, limit: 12 } })
+
+useCacheGuard(() => !!recent.value?.posts?.length)
+
+const moreReading = computed(() => {
+  const list = (recent.value?.posts ?? []).filter((p: DrupalBlogPost) => p.slug !== post.value?.slug && !isChangelogPost(p))
+  const withCover = list.filter((p: DrupalBlogPost) => p.coverImage)
+  return [...withCover, ...list.filter((p: DrupalBlogPost) => !p.coverImage)].slice(0, 2)
+})
 
 // Commit-log posts (tagged "changelog" in Drupal) stay readable and linked but
 // are kept out of the index: they are thin and dilute what the site ranks for.
@@ -111,11 +154,17 @@ useHead(() => ({
   title: post.value!.title,
   meta: [
     { name: 'description', content: post.value!.teaser },
-    { property: 'og:url',              content: `https://madsnorgaard.net/writing/${route.params.slug}` },
+    { property: 'og:url',              content: `https://madsnorgaard.net/writing/${post.value?.slug ?? route.params.slug}` },
     { property: 'og:title',            content: post.value!.title },
     { property: 'og:description',      content: post.value!.teaser },
     { property: 'og:type',             content: 'article' },
     { property: 'article:published_time', content: post.value!.date },
+    { property: 'og:image',            content: `https://madsnorgaard.net/og/writing/${post.value!.slug}.jpg` },
+    { property: 'og:image:type',       content: 'image/jpeg' },
+    { property: 'og:image:width',      content: '1200' },
+    { property: 'og:image:height',     content: '630' },
+    { name: 'twitter:card',            content: 'summary_large_image' },
+    { name: 'twitter:image',           content: `https://madsnorgaard.net/og/writing/${post.value!.slug}.jpg` },
   ],
 }))
 
@@ -152,6 +201,154 @@ useSchemaOrg([
 
 <style scoped>
 /* Featured image breaks out wider than the 640px reading column */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 101;
+  background: var(--color-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .reading-progress {
+    display: block;
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes reading-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.post-back {
+  display: inline-block;
+  margin-bottom: 2.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  border-bottom: 1px solid var(--color-border);
+  transition: color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.post-back:hover {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.post-head {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.post-head__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin: 0 0 1.25rem;
+}
+
+.post-head__teaser {
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  line-height: 1.45;
+  color: var(--color-muted);
+  margin: 0 0 1.5rem;
+}
+
+.more-reading {
+  padding-top: 4rem;
+  padding-bottom: 6rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.more-reading__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 0 0 2rem;
+}
+
+.more-reading__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.more-reading__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.more-reading__cover {
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-raised);
+  margin-bottom: 0.75rem;
+}
+
+.more-reading__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease);
+}
+
+.more-reading__link:hover .more-reading__cover img {
+  transform: scale(1.02);
+}
+
+.more-reading__placeholder {
+  padding: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: var(--color-faint);
+}
+
+.more-reading__meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-faint);
+}
+
+.more-reading__name {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.25;
+  transition: color 150ms var(--ease);
+}
+
+.more-reading__link:hover .more-reading__name {
+  color: var(--color-accent);
+}
+
+@media (max-width: 640px) {
+  .more-reading__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .post-hero {
   position: relative;
   left: 50%;
@@ -160,7 +357,11 @@ useSchemaOrg([
   margin: 0 0 3rem;
 }
 
-.post-hero img {
+.post-hero picture {
+  display: block;
+}
+
+.post-hero :deep(img) {
   width: 100%;
   height: auto;
   display: block;
@@ -190,7 +391,7 @@ useSchemaOrg([
 .post-body :deep(h2) {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
   margin-top: 2.5rem;
   margin-bottom: 0.75rem;
@@ -200,8 +401,6 @@ useSchemaOrg([
   font-family: var(--font-mono);
   font-size: 0.875rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--color-text);
   margin-top: 2rem;
   margin-bottom: 0.5rem;
@@ -289,12 +488,10 @@ useSchemaOrg([
 .post-body :deep(figure.code figcaption) {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--color-muted);
   padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--color-raised);
 }
 
 /* A pre inside a figure must not break out (or restyle) a second time */
@@ -338,11 +535,9 @@ useSchemaOrg([
   right: 0.5rem;
   z-index: 2;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--color-muted);
-  background: rgba(14, 14, 14, 0.8);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 0.25rem 0.55rem;
@@ -408,7 +603,7 @@ useSchemaOrg([
 /* Callout / note box */
 .post-body :deep(.note) {
   background: var(--color-accent-dim);
-  border: 1px solid rgba(208, 36, 62, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 1rem 1.25rem;
   margin: 2rem 0;
@@ -438,8 +633,6 @@ useSchemaOrg([
 .post-body :deep(th) {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-muted);
 }
 

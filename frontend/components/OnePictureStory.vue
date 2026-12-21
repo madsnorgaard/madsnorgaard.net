@@ -1,38 +1,32 @@
 <template>
-  <div v-if="current" class="ops" @mouseenter="onMouseEnter" @mouseleave="onMouseLeave">
-    <!-- Image — click to toggle caption -->
-    <button
-      class="ops__frame"
-      :aria-expanded="captionOpen"
-      aria-label="Toggle story caption"
-      @click="captionOpen = !captionOpen"
-    >
+  <figure v-if="current" class="ops">
+    <NuxtLink :to="`/one-picture-stories/${current.slug}`" class="ops__frame" :aria-label="`Read the story: ${current.title}`">
       <WpImage
         v-if="current.image"
+        :key="current.id"
         :image="current.image"
         sizes="(max-width: 900px) 100vw, 640px"
         class="ops__image"
-        :class="{ 'ops__image--fading': fading }"
+        eager
       />
+    </NuxtLink>
 
-      <!-- Caption overlay -->
-      <Transition name="caption">
-        <div v-if="captionOpen" class="ops__caption">
-          <time class="ops__date" :datetime="current.date">{{ formatDate(current.date) }}</time>
-          <p class="ops__title">{{ current.title }}</p>
-          <p v-if="current.caption" class="ops__excerpt">{{ current.caption }}</p>
-          <NuxtLink
-            :to="`/post/${current.slug}`"
-            class="ops__link"
-            @click.stop
-          >Read →</NuxtLink>
-        </div>
-      </Transition>
+    <figcaption class="ops__caption">
+      <p class="ops__title">
+        <NuxtLink :to="`/one-picture-stories/${current.slug}`">{{ current.title }}</NuxtLink>
+      </p>
 
-      <!-- Hint dot — visible when caption is closed -->
-      <span v-if="!captionOpen" class="ops__hint" aria-hidden="true">●</span>
-    </button>
-  </div>
+      <div class="ops__bar">
+        <span class="ops__counter" aria-live="polite">
+          {{ pad(index + 1) }} / {{ pad(count) }}
+        </span>
+        <span v-if="count > 1" class="ops__nav">
+          <button type="button" class="ops__step" aria-label="Previous photograph" @click="step(-1)">Previous</button>
+          <button type="button" class="ops__step" aria-label="Next photograph" @click="step(1)">Next</button>
+        </span>
+      </div>
+    </figcaption>
+  </figure>
 </template>
 
 <script setup lang="ts">
@@ -52,182 +46,100 @@ const props = defineProps<{
   stories: Story[] | null
 }>()
 
-const captionOpen = ref(false)
-const currentIndex = ref(0)
-const fading = ref(false)
-const shuffled = ref<Story[]>([])
+const count = computed(() => props.stories?.length ?? 0)
 
-let timer: ReturnType<typeof setInterval> | null = null
-let fadeTimer: ReturnType<typeof setTimeout> | null = null
-
-const current = computed(() => shuffled.value[currentIndex.value] ?? null)
-
-function shuffle(arr: Story[]): Story[] {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
+const dayOfYear = () => {
+  const now = new Date()
+  return Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86_400_000)
 }
 
-function advance() {
-  fading.value = true
-  fadeTimer = setTimeout(() => {
-    currentIndex.value = (currentIndex.value + 1) % shuffled.value.length
-    captionOpen.value = false
-    fading.value = false
-  }, 500)
+const index = useState('one-picture-story-index', () => (count.value ? dayOfYear() % count.value : 0))
+
+const current = computed(() => props.stories?.[index.value] ?? null)
+
+function step(delta: number) {
+  if (!count.value) return
+  index.value = (index.value + delta + count.value) % count.value
 }
 
-function startRotation() {
-  if (shuffled.value.length <= 1) return
-  timer = setInterval(advance, 5500)
-}
-
-function stopRotation() {
-  if (timer)     { clearInterval(timer);  timer = null }
-  if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null }
-  fading.value = false
-}
-
-function onMouseEnter() { stopRotation() }
-function onMouseLeave() { startRotation() }
-
-onMounted(() => {
-  shuffled.value = shuffle(props.stories ?? [])
-  startRotation()
-})
-
-onUnmounted(() => stopRotation())
-
-function formatDate(dateString: string) {
-  if (!dateString) return ''
-  return new Date(dateString).toLocaleDateString('en-GB', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
+const pad = (n: number) => String(n).padStart(2, '0')
 </script>
 
 <style scoped>
 .ops {
   margin: 0;
-  display: flex;
-  justify-content: center;
 }
 
-/* Frame wraps tightly to the image so caption overlays correctly */
 .ops__frame {
-  position: relative;
-  display: block;
-  /* fit-content so caption overlay matches the actual image bounds, not full container */
-  width: fit-content;
-  max-width: 100%;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  background: var(--color-raised);
   overflow: hidden;
 }
 
 .ops__image {
   display: block;
-  /*
-   * Full frame, no cropping. CSS picks the binding constraint:
-   *   landscape → max-width hits first  → fills container width
-   *   portrait  → max-height hits first → scales down, stays centered
-   */
   max-width: 100%;
-  max-height: 75vh;
+  max-height: 100%;
   width: auto;
   height: auto;
-  transition: opacity 500ms ease, filter 400ms ease;
+  object-fit: contain;
 }
 
-.ops__image--fading {
-  opacity: 0;
-}
-
-.ops__frame[aria-expanded="true"] .ops__image {
-  filter: brightness(0.45);
-}
-
-/* Caption overlay — slides up from bottom */
 .ops__caption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  max-height: 75%;
-  overflow-y: auto;
-  padding: 3rem 1.5rem 1.5rem;
-  text-align: left;
-  background: linear-gradient(to top, rgba(0,0,0,0.92) 80%, transparent 100%);
-}
-
-.ops__date {
-  display: block;
-  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
-  font-size: 0.75rem;
-  color: rgba(240, 237, 230, 0.6);
-  margin-bottom: 0.4rem;
+  padding-top: 0.75rem;
 }
 
 .ops__title {
-  font-family: var(--font-serif, 'Playfair Display', serif);
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--color-text, #F0EDE6);
-  margin: 0 0 0.5rem;
-  line-height: 1.2;
-}
-
-.ops__excerpt {
-  font-size: 0.85rem;
-  color: rgba(240, 237, 230, 0.75);
+  font-size: 0.875rem;
   line-height: 1.5;
-  margin: 0 0 1rem;
+  color: var(--color-muted);
+  margin: 0 0 0.5rem;
+  max-width: 36rem;
 }
 
-.ops__link {
-  display: inline-block;
-  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
-  font-size: 0.8rem;
-  color: var(--color-accent, #C41E3A);
-  text-decoration: none;
-  letter-spacing: 0.05em;
+.ops__title a {
+  transition: color 150ms var(--ease);
 }
 
-.ops__link:hover {
-  color: var(--color-text, #F0EDE6);
+.ops__title a:hover {
+  color: var(--color-text);
 }
 
-/* Pulsing dot hint */
-.ops__hint {
-  position: absolute;
-  bottom: 1rem;
-  right: 1rem;
-  font-size: 0.5rem;
-  color: var(--color-accent, #C41E3A);
-  animation: pulse 2s ease-in-out infinite;
-  pointer-events: none;
+.ops__bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-faint);
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.2; }
+.ops__counter {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Caption transition */
-.caption-enter-active,
-.caption-leave-active {
-  transition: opacity 300ms ease, transform 300ms ease;
+.ops__nav {
+  display: flex;
+  gap: 1rem;
 }
-.caption-enter-from,
-.caption-leave-to {
-  opacity: 0;
-  transform: translateY(12px);
+
+.ops__step {
+  font: inherit;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  border-bottom: 1px solid var(--color-border);
+  transition: color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.ops__step:hover {
+  color: var(--color-text);
+  border-color: var(--color-text);
 }
 </style>

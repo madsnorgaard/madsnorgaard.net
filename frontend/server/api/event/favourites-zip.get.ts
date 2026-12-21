@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
 
   // Resolve each photo to its web-res image URL (large, fall back to full).
   const posts = await wpFetch<any[]>(
-    `${base}/wp-json/wp/v2/event-photos?include=${ids.join(',')}&per_page=${ids.length}&orderby=include&_embed=wp:featuredmedia`
+    `${base}/wp-json/wp/v2/event-photos?include=${ids.join(',')}&per_page=${ids.length}&orderby=include&_embed=wp:featuredmedia`, { fresh: true }
   )
 
   const files: { name: string; data: Buffer }[] = []

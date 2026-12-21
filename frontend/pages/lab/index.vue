@@ -10,11 +10,21 @@
     </p>
 
     <ul class="lab-list">
-      <li v-for="e in experiments" :key="e.to">
+      <li v-for="e in experiments" :key="e.to" class="reveal">
         <NuxtLink :to="e.to" class="lab-list__item">
           <span class="lab-list__page">P1{{ e.n }}</span>
           <span class="lab-list__title">{{ e.title }}</span>
           <span class="lab-list__desc">{{ e.desc }}</span>
+          <span class="lab-list__screen" aria-hidden="true">
+            <NuxtImg
+              :src="`${siteUrl}/og/lab/${e.card}.png`"
+              alt=""
+              width="480"
+              height="252"
+              format="webp"
+              loading="lazy"
+            />
+          </span>
         </NuxtLink>
       </li>
     </ul>
@@ -22,11 +32,13 @@
 </template>
 
 <script setup lang="ts">
+import { LAB_EXPERIMENTS as experiments } from '~/utils/lab-experiments'
+
 const siteUrl = (useRuntimeConfig().public?.siteUrl as string) || 'https://madsnorgaard.net'
 const ogImage = `${siteUrl}/og/lab/fourier-south-africa.png`
 
 useSeoMeta({
-  title: 'Lab · Mads Nørgaard',
+  title: 'Lab',
   description: 'Interactive maths and map experiments using South Africa and Denmark: Fourier epicycles, the coastline paradox and more.',
   ogImage,
   ogImageWidth: 1200,
@@ -35,38 +47,6 @@ useSeoMeta({
   twitterImage: ogImage,
 })
 
-const experiments = [
-  {
-    n: '01',
-    to: '/lab/fourier-south-africa',
-    title: 'South Africa, drawn by circles',
-    desc: 'Fourier epicycles with a hole in the middle. Two chains of spinning arms, one for the border and one for Lesotho.',
-  },
-  {
-    n: '02',
-    to: '/lab/fourier-denmark',
-    title: 'Denmark needs fifteen machines',
-    desc: 'One Fourier series per landmass, all drawing at once from a single hub.',
-  },
-  {
-    n: '03',
-    to: '/lab/coastline-paradox',
-    title: 'How long is Denmark?',
-    desc: 'The coastline paradox with an adjustable ruler. Denmark shrinks fast. South Africa barely notices.',
-  },
-  {
-    n: '04',
-    to: '/lab/nobel-lines',
-    title: 'Born here, won there',
-    desc: 'Every Nobel laureate as a line from birth country to the country they won from. Plus five Peace Prizes, one country.',
-  },
-  {
-    n: '05',
-    to: '/lab/draw',
-    title: 'Draw it, then let the circles draw it',
-    desc: 'Your own shape, traced back by a chain of spinning circles. Share the drawing as a link.',
-  },
-]
 </script>
 
 <style scoped>
@@ -78,7 +58,8 @@ const experiments = [
 }
 .lab-list__item {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
+  grid-template-columns: 3.5rem minmax(0, 1fr) 15rem;
+  grid-template-rows: auto 1fr;
   gap: 0.25rem 1rem;
   padding: 1.75rem 0;
   border-bottom: 1px solid var(--color-border);
@@ -89,21 +70,14 @@ const experiments = [
   justify-self: start;
   margin-top: 0.45rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  color: #fff;
-  background: var(--color-accent);
-  padding: 0.05rem 0.4rem;
-  transition: box-shadow 0.15s;
-}
-.lab-list__item:hover .lab-list__page,
-.lab-list__item:focus-visible .lab-list__page {
-  box-shadow: 0 0 10px rgba(208, 36, 62, 0.7);
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
 }
 .lab-list__title {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 400;
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
   line-height: 1.2;
   transition: color 0.15s;
 }
@@ -112,7 +86,41 @@ const experiments = [
   color: var(--color-accent);
 }
 .lab-list__desc {
+  align-self: start;
   color: var(--color-muted);
   max-width: 600px;
+}
+.lab-list__screen {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: #060606;
+}
+.lab-list__screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+  transition: opacity 200ms var(--ease), transform 500ms var(--ease);
+}
+.lab-list__item:hover .lab-list__screen img,
+.lab-list__item:focus-visible .lab-list__screen img {
+  opacity: 1;
+  transform: scale(1.04);
+}
+@media (max-width: 640px) {
+  .lab-list__item {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+  .lab-list__screen {
+    grid-column: 2;
+    grid-row: auto;
+    margin-top: 0.75rem;
+  }
 }
 </style>

@@ -23,7 +23,7 @@
       </a>
     </div>
 
-    <button class="mix__toggle" type="button" @click="toggle">
+    <button class="mix__toggle" type="button" :aria-label="label" @click="toggle">
       <span class="mix__eq" :class="{ 'mix__eq--on': playing }" aria-hidden="true">
         <i></i><i></i><i></i>
       </span>
@@ -217,7 +217,7 @@ onBeforeUnmount(clearBlockTimer)
   border: 1px solid var(--color-accent);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 0.5rem 0.85rem;

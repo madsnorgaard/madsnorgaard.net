@@ -74,7 +74,7 @@ function print() {
 }
 .sheet__sub {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
   margin-left: 0.6rem;
 }
@@ -82,7 +82,7 @@ function print() {
 .sheet__actions { display: flex; gap: 0.5rem; }
 .sheet__btn {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-text);

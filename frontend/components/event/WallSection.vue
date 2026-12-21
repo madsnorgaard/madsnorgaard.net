@@ -102,6 +102,7 @@ useIntersectionObserver(
 <style scoped>
 .wall-section {
   padding: 0 2px;
+  overflow-x: clip;
 }
 
 .wall-row {

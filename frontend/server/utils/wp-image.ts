@@ -59,5 +59,6 @@ export function extractFeaturedImage(media: any): FeaturedImage | null {
     width: media.media_details?.width ?? null,
     height: media.media_details?.height ?? null,
     variants: extractVariants(media),
+    exif: toPhotoExif(media.media_details?.image_meta),
   }
 }

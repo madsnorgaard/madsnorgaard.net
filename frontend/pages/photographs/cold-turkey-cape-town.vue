@@ -1,5 +1,5 @@
 <template>
-  <div class="ctct">
+  <div class="ctct theme-dark">
     <EventHero :thumbs="heroThumbs" @enter="scrollToWall" />
 
     <div ref="wallTop" class="ctct__wall">
@@ -71,6 +71,13 @@
         @open="openIndex"
         @load-more="loadMore"
       />
+
+      <div v-if="photosError && !showFavourites && !activeList.length" class="ctct__empty" role="status">
+        <p>The photo archive did not answer just now.</p>
+        <button type="button" class="ctct__retry" :disabled="switching" @click="refreshPhotos()">
+          {{ switching ? 'Loading' : 'Try again' }}
+        </button>
+      </div>
 
       <p v-if="showFavourites && !favPhotos.length" class="ctct__empty">
         No favourites yet. Tap the heart on photos you love, then come back.
@@ -146,7 +153,7 @@ const activeSet = computed(() =>
 
 // ─── Data: first page (SSR) + the night chips ───────────────────
 
-const { data: initial, status: setStatus } = await useAsyncData(
+const { data: initial, status: setStatus, error: photosError, refresh: refreshPhotos } = await useAsyncData(
   () => `ctct-photos-${activeSet.value ?? 'all'}`,
   () => $fetch('/api/event/photos', {
     query: { ...(activeSet.value ? { set: activeSet.value } : {}), page: 1 },
@@ -158,7 +165,9 @@ const { data: initial, status: setStatus } = await useAsyncData(
 // the wall can show a spinner instead of silently holding the old set.
 const switching = computed(() => setStatus.value === 'pending')
 
-const { data: setsData } = await useAsyncData('ctct-sets', () => $fetch('/api/event/sets'))
+const { data: setsData, error: setsError } = await useAsyncData('ctct-sets', () => $fetch('/api/event/sets'))
+
+useCacheGuard(() => !photosError.value && !setsError.value)
 const sets = computed<EventSet[]>(() => (setsData.value as any)?.sets ?? [])
 
 // Accumulated, append-on-scroll list. Resets whenever the set (initial) changes.
@@ -254,7 +263,8 @@ async function loadMore() {
     const next = page.value + 1
     const res: any = await $fetch('/api/event/photos', {
       query: { ...(activeSet.value ? { set: activeSet.value } : {}), page: next },
-    })
+    }).catch(() => undefined)
+    if (res === undefined) return
     if (res?.photos?.length) {
       photos.value.push(...res.photos)
       page.value = res.page
@@ -538,7 +548,7 @@ useSeoMeta({
   border: 1px solid var(--color-border);
   color: var(--color-muted);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
@@ -589,6 +599,24 @@ useSeoMeta({
   font-size: 0.78rem;
   color: var(--color-muted);
   padding: 4rem 1rem;
+}
+
+.ctct__empty p {
+  margin: 0 0 1rem;
+}
+
+.ctct__retry {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font: inherit;
+  color: var(--color-text);
+  background: none;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.ctct__retry:hover:not(:disabled) {
+  border-color: var(--color-text);
 }
 </style>
 

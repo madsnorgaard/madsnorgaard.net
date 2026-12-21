@@ -11,14 +11,16 @@ export default defineEventHandler(async (event) => {
   const cats = await wpFetch<any[]>(
     `${base}/wp-json/wp/v2/categories?slug=feature&_fields=id`
   )
-  const featureCatId = cats?.[0]?.id
+  if (!Array.isArray(cats)) throw wpUnavailable()
+  const featureCatId = cats[0]?.id
   if (!featureCatId) return []
 
   const posts = await wpFetch<any[]>(
     `${base}/wp-json/wp/v2/posts?per_page=20&status=publish&categories=${featureCatId}&${EMBED}`
   )
 
-  return (posts ?? []).filter(hasImage).slice(0, 8).map(toStory)
+  if (!Array.isArray(posts)) throw wpUnavailable()
+  return posts.filter(hasImage).slice(0, 8).map(toStory)
 })
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -40,7 +42,7 @@ function toStory(post: any) {
     title:   decodeEntities(post.title?.rendered ?? ''),
     caption: stripTags(post.content?.rendered ?? ''),
     date:    post.date ?? '',
-    slug:    post.slug ?? '',
+    slug:    storySlug(post),
     url:     post.link ?? '',
     image: {
       ...image,

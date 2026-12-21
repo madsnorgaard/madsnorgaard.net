@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test('blog post images load correctly', async ({ page }) => {
-  await page.goto('/writing/when-time-stands-still-afrapix-archives-living-digital-history', { waitUntil: 'networkidle' })
+  await page.goto('/writing/when-time-stands-still-from-afrapix-archives-to-living-digital-history', { waitUntil: 'networkidle' })
 
   await page.screenshot({ path: 'tests/e2e/screenshots/blog-post-images.png', fullPage: true })
 

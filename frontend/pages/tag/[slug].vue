@@ -1,22 +1,22 @@
 <template>
   <div v-if="data" class="container" style="padding-top: 4rem;">
-    <p class="text-mono" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); margin-bottom: 0.5rem;">
+    <p class="text-mono" style="font-size: 0.75rem; color: var(--color-muted); margin-bottom: 0.5rem;">
       Tag
     </p>
-    <h1 class="text-display text-display--section" style="margin-bottom: 0.5rem;">{{ data.term.name }}</h1>
+    <h1 class="text-display text-display--section enter" style="margin-bottom: 0.5rem;">{{ data.term.name }}</h1>
     <p v-if="data.term.description" class="text-mono" style="color: var(--color-muted); font-size: 0.85rem; margin-bottom: 2rem;">
       {{ data.term.description }}
     </p>
 
     <!-- Posts -->
     <section v-if="data.posts?.length" class="posts-list">
-      <article v-for="post in data.posts" :key="post.id" class="post-card">
-        <NuxtLink v-if="post.featuredImage?.src" :to="`/post/${post.slug}`" class="post-card__thumb">
+      <article v-for="post in data.posts" :key="post.id" class="post-card reveal">
+        <NuxtLink v-if="post.featuredImage?.src" :to="`/one-picture-stories/${post.slug}`" class="post-card__thumb">
           <WpImage :image="post.featuredImage" :max-width="768" sizes="(max-width: 640px) 100vw, 200px" class="post-card__image" />
         </NuxtLink>
         <div class="post-card__body">
           <h2 class="post-card__title">
-            <NuxtLink :to="`/post/${post.slug}`" class="post-card__title-link">{{ post.title }}</NuxtLink>
+            <NuxtLink :to="`/one-picture-stories/${post.slug}`" class="post-card__title-link">{{ post.title }}</NuxtLink>
           </h2>
           <time v-if="post.date" class="post-card__date text-mono">{{ formatDate(post.date) }}</time>
           <p v-if="post.excerpt" class="post-card__excerpt">{{ post.excerpt }}</p>
@@ -43,7 +43,7 @@
     </p>
 
     <div style="padding: 2rem 0;">
-      <NuxtLink to="/archive" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
+      <NuxtLink to="/photography" class="text-mono" style="color: var(--color-accent); font-size: 0.85rem;">
         Back to archive
       </NuxtLink>
     </div>
@@ -52,10 +52,10 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const { data } = await useFetch<any>(`/api/wp/tags/${route.params.slug}`)
+const { data, error } = await useFetch<any>(`/api/wp/tags/${route.params.slug}`)
 
 if (!data.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Tag not found' })
+  throw fetchFailure(error.value, 'Tag not found')
 }
 
 function formatDate(dateString: string) {
@@ -126,7 +126,7 @@ useHead({
 .post-card__title {
   font-family: var(--font-display);
   font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: 500;
   margin: 0 0 0.25rem;
   line-height: 1.3;
 }
@@ -142,7 +142,7 @@ useHead({
 }
 
 .post-card__date {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-muted);
   display: block;
   margin-bottom: 0.5rem;
@@ -167,13 +167,11 @@ useHead({
 
 .term-pill {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   padding: 0.15em 0.5em;
   border: 1px solid var(--color-border);
   color: var(--color-muted);
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   transition: all 150ms;
 }
 

@@ -7,6 +7,7 @@ export default defineNuxtConfig({
     '@nuxt/image',
     '@vueuse/nuxt',
     '@nuxtjs/seo',
+    '@nuxt/fonts',
   ],
 
   site: {
@@ -29,7 +30,8 @@ export default defineNuxtConfig({
 
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
-    exclude: ['/api/**'],
+    // Series and subjects have no published content yet.
+    exclude: ['/api/**', '/series/**', '/subject/**'],
   },
 
   robots: {
@@ -88,8 +90,21 @@ export default defineNuxtConfig({
     },
   },
 
+  fonts: {
+    defaults: {
+      weights: [400, 500],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+    },
+    families: [
+      { name: 'Newsreader', provider: 'google', weights: [400, 500], styles: ['normal', 'italic'] },
+      { name: 'IBM Plex Sans', provider: 'google' },
+      { name: 'IBM Plex Mono', provider: 'google' },
+    ],
+  },
+
   image: {
-    domains: ['photo.madsnorgaard.net'],
+    domains: ['photo.madsnorgaard.net', 'drupal.madsnorgaard.net', 'madsnorgaard.net'],
     quality: 80,
     format: ['avif', 'webp', 'jpg'],
   },
@@ -120,19 +135,7 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        {
-          rel: 'preconnect',
-          href: 'https://fonts.googleapis.com',
-        },
-        {
-          rel: 'preconnect',
-          href: 'https://fonts.gstatic.com',
-          crossorigin: '',
-        },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=IBM+Plex+Mono:wght@400;500&display=swap',
-        },
+        { rel: 'alternate', type: 'application/rss+xml', title: 'Mads Nørgaard: Writing', href: '/feed.xml' },
       ],
       script: [
         {
@@ -162,7 +165,14 @@ export default defineNuxtConfig({
         },
       ],
     },
-    pageTransition: { name: 'page', mode: 'out-in' },
+    pageTransition: false,
+  },
+
+  // Route changes run inside document.startViewTransition, so an article's
+  // cover can carry from the list into the page. Nuxt skips it for
+  // prefers-reduced-motion and in browsers without the API.
+  experimental: {
+    viewTransition: true,
   },
 
   css: ['~/assets/css/main.css'],
@@ -174,10 +184,9 @@ export default defineNuxtConfig({
     // so the old outbound redirects are gone (they formed loops with the photo
     // site's new redirects). Only paths with no apex page still redirect,
     // internally.
-    '/one-picture-stories/**': { redirect: { to: '/', statusCode: 301 } },
-    '/proj-cat/**': { redirect: { to: '/archive', statusCode: 301 } },
+    '/proj-cat/**': { redirect: { to: '/photography', statusCode: 301 } },
     // The Nobel experiment shipped as /lab/nobel-brain-drain; the framing changed, so did the URL.
-    '/lab/nobel-brain-drain': { redirect: { to: '/lab/nobel-lines', statusCode: 301 } },
+    '/lab/nobel-brain-drain': { redirect: { to: '/lab/born-here-won-there', statusCode: 301 } },
 
     // Drupal article bodies reference inline images by their site-relative
     // path (/sites/default/files/...), which only exists on the Drupal host —
@@ -207,15 +216,16 @@ export default defineNuxtConfig({
     // them — a transient WP failure would freeze the fallback redirect for
     // every share of that photo until the cache expired.
     '/og/**': { swr: false, cache: false },
+    // Same for the default card: the catch-all page cache below serialises a
+    // binary body to JSON, which is what production served at /og-image.png.
+    '/og-image.png': { swr: false, cache: false },
+    '/_ipx/**': { swr: false, cache: false },
 
-    // Photo API route caching
+    // WP-backed routes cache upstream in wpFetch, which never stores a failed
+    // response. A page-level cache here would keep an empty answer from a WP
+    // blip for five minutes, so these recompute from the upstream cache.
+    '/api/wp/**': { swr: false, cache: false },
     '/api/photo/**': { swr: 300 },
-    '/api/wp/stories/**': { swr: 300 },
-    '/api/wp/series/**': { swr: 600 },
-    '/api/wp/subjects/**': { swr: 600 },
-    '/api/wp/categories/**': { swr: 600 },
-    '/api/wp/tags/**': { swr: 600 },
-    '/api/wp/posts/**': { swr: 300 },
 
     '/**': {
       swr: 300, // cache rendered pages for 5 minutes, revalidate in background
@@ -230,14 +240,11 @@ export default defineNuxtConfig({
           // w.soundcloud.com: the SoundCloud Widget API (player/api.js) that
           // drives the Cold Turkey mix player's play/pause.
           "script-src 'self' 'unsafe-inline' https://analytics.theazanianprepper.online https://w.soundcloud.com",
-          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-          "font-src 'self' https://fonts.gstatic.com",
+          "style-src 'self' 'unsafe-inline'",
+          "font-src 'self'",
           // https: covers YouTube poster thumbnails from i.ytimg.com
           "img-src 'self' data: https:",
-          // fonts.googleapis.com: the browser preloads the fonts stylesheet
-          // as a fetch, which connect-src governs (style-src alone still
-          // logged a violation on every page).
-          "connect-src 'self' https://analytics.theazanianprepper.online https://fonts.googleapis.com",
+          "connect-src 'self' https://analytics.theazanianprepper.online",
           // SoundCloud widget (Cold Turkey mix player); youtube-nocookie for the
           // click-to-load VideoEmbed player on article pages
           "frame-src https://w.soundcloud.com https://www.youtube-nocookie.com",

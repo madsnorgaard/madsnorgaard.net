@@ -58,9 +58,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const url = `${base}/wp-json/wp/v2/event-photos?${params.toString()}`
-  const { data: posts, total, totalPages } = await wpFetchWithHeaders<any[]>(url)
+  const { data: posts, total, totalPages } = await wpFetchWithHeaders<any[]>(url, { fresh: true })
+  if (!Array.isArray(posts)) throw wpUnavailable()
 
-  const photos = (Array.isArray(posts) ? posts : []).map(toEventPhoto)
+  const photos = posts.map(toEventPhoto)
 
   return { photos, total, totalPages, page, perPage: PER_PAGE }
 })
@@ -69,7 +70,7 @@ export default defineEventHandler(async (event) => {
 // SWR). Returns 0 when the term cannot be resolved (then we return all photos).
 async function resolveTermId(base: string, slug: string): Promise<number> {
   const terms = await wpFetch<any[]>(
-    `${base}/wp-json/wp/v2/event-sets?slug=${encodeURIComponent(slug)}&_fields=id,slug&per_page=1`
+    `${base}/wp-json/wp/v2/event-sets?slug=${encodeURIComponent(slug)}&_fields=id,slug&per_page=1`, { fresh: true }
   )
   const id = Array.isArray(terms) && terms[0]?.id ? Number(terms[0].id) : 0
   return Number.isFinite(id) ? id : 0
