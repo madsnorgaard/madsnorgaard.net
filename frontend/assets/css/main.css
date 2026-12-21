@@ -227,6 +227,7 @@ h3.text-label {
   padding: 2rem 1.5rem 3rem;
   margin-top: 6rem;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
@@ -421,8 +422,7 @@ h3.text-label {
   }
 
   .site-header,
-  .site-footer,
-  .section:has(.terminal) {
+  .site-footer {
     display: none;
   }
 
