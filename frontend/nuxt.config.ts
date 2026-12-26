@@ -143,7 +143,7 @@ export default defineNuxtConfig({
         {
           defer: true,
           'data-domain': 'madsnorgaard.net',
-          src: 'https://analytics.theazanianprepper.online/js/script.file-downloads.hash.outbound-links.js',
+          src: 'https://analytics.madsnorgaard.net/js/script.file-downloads.hash.outbound-links.js',
         },
         {
           innerHTML: "window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }",
@@ -241,12 +241,12 @@ export default defineNuxtConfig({
           "default-src 'self'",
           // w.soundcloud.com: the SoundCloud Widget API (player/api.js) that
           // drives the Cold Turkey mix player's play/pause.
-          "script-src 'self' 'unsafe-inline' https://analytics.theazanianprepper.online https://w.soundcloud.com",
+          "script-src 'self' 'unsafe-inline' https://analytics.madsnorgaard.net https://analytics.theazanianprepper.online https://w.soundcloud.com",
           "style-src 'self' 'unsafe-inline'",
           "font-src 'self'",
           // https: covers YouTube poster thumbnails from i.ytimg.com
           "img-src 'self' data: https:",
-          "connect-src 'self' https://analytics.theazanianprepper.online",
+          "connect-src 'self' https://analytics.madsnorgaard.net https://analytics.theazanianprepper.online",
           // SoundCloud widget (Cold Turkey mix player); youtube-nocookie for the
           // click-to-load VideoEmbed player on article pages
           "frame-src https://w.soundcloud.com https://www.youtube-nocookie.com",
